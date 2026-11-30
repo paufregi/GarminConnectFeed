@@ -4,7 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
-import paufregi.connectfeed.presentation.ui.icons.app.App
+import paufregi.connectfeed.presentation.ui.icons.App
 
 sealed interface AppRoute: NavKey {
     @Serializable
