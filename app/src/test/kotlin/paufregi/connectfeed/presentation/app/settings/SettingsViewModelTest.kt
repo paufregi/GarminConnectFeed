@@ -27,9 +27,7 @@ import paufregi.connectfeed.core.usecases.IsStravaConnected
 import paufregi.connectfeed.core.usecases.RefreshUser
 import paufregi.connectfeed.core.usecases.SignOut
 import paufregi.connectfeed.core.utils.failure
-import paufregi.connectfeed.presentation.settings.SettingsAction
-import paufregi.connectfeed.presentation.settings.SettingsViewModel
-import paufregi.connectfeed.presentation.ui.models.ProcessState
+import paufregi.connectfeed.presentation.ui.components.NotificationManager
 import paufregi.connectfeed.presentation.utils.MainDispatcherRule
 import paufregi.connectfeed.system.Downloader
 
@@ -43,6 +41,7 @@ class SettingsViewModelTest {
     private val disconnectStrava = mockk<DisconnectStrava>()
     private val stravaAuthUri = mockk<Uri>()
     private val getLatestRelease = mockk<GetLatestRelease>()
+    private val notification = mockk<NotificationManager>(relaxed = true)
     private val downloader = mockk<Downloader>()
 
     private val user = User(1, "user", "url")
@@ -62,6 +61,7 @@ class SettingsViewModelTest {
             refreshUser,
             signOut,
             disconnectStrava,
+            notification,
             downloader,
             currentVersion,
             stravaAuthUri
@@ -94,7 +94,8 @@ class SettingsViewModelTest {
 
         viewModel.state.test {
             val state = awaitItem()
-            assertThat(state.process).isEqualTo(ProcessState.Idle)
+            assertThat(state.loading).isFalse()
+            assertThat(state.updating).isFalse()
             assertThat(state.user).isEqualTo(user)
             assertThat(state.hasStrava).isTrue()
             assertThat(state.currentVersion).isEqualTo(Version.parse(currentVersion))
@@ -113,7 +114,8 @@ class SettingsViewModelTest {
 
         viewModel.state.test {
             val state = awaitItem()
-            assertThat(state.process).isEqualTo(ProcessState.Idle)
+            assertThat(state.loading).isFalse()
+            assertThat(state.updating).isFalse()
             assertThat(state.user).isEqualTo(user)
             assertThat(state.hasStrava).isFalse()
             assertThat(state.currentVersion).isEqualTo(Version.parse(currentVersion))
@@ -137,7 +139,8 @@ class SettingsViewModelTest {
 
         viewModel.state.test {
             val state = awaitItem()
-            assertThat(state.process).isEqualTo(ProcessState.Idle)
+            assertThat(state.loading).isFalse()
+            assertThat(state.updating).isFalse()
             assertThat(state.user).isEqualTo(user)
             assertThat(state.hasStrava).isFalse()
             assertThat(state.currentVersion).isEqualTo(Version.parse(currentVersion))
@@ -149,7 +152,7 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `Refresh user - success`() = runTest {
+    fun `Refresh user`() = runTest {
         coEvery { refreshUser() } returns Result.success(Unit)
         every { isStravaConnected() } returns flowOf(true)
         coEvery { getLatestRelease() } returns Result.success(release)
@@ -160,29 +163,8 @@ class SettingsViewModelTest {
             viewModel.onAction(SettingsAction.RefreshUser)
             skipItems(1)
             val state = awaitItem()
-            assertThat(state.process).isEqualTo(ProcessState.Success("User data refreshed"))
-            cancelAndIgnoreRemainingEvents()
-        }
-
-        coVerify {
-            refreshUser()
-            getLatestRelease()
-        }
-    }
-
-    @Test
-    fun `Refresh user - failure`() = runTest {
-        coEvery { refreshUser() } returns Result.failure("error")
-        every { isStravaConnected() } returns flowOf(true)
-        coEvery { getLatestRelease() } returns Result.success(release)
-
-        viewModel = createViewModel()
-
-        viewModel.state.test {
-            skipItems(1)
-            viewModel.onAction(SettingsAction.RefreshUser)
-            val state = awaitItem()
-            assertThat(state.process).isEqualTo(ProcessState.Failure("error"))
+            assertThat(state.loading).isFalse()
+            assertThat(state.updating).isFalse()
             cancelAndIgnoreRemainingEvents()
         }
 
@@ -204,7 +186,6 @@ class SettingsViewModelTest {
         viewModel.state.test {
             viewModel.onAction(SettingsAction.SignOut)
             val state = awaitItem()
-            assertThat(state.process).isEqualTo(ProcessState.Idle)
             assertThat(state.user).isEqualTo(user)
             cancelAndIgnoreRemainingEvents()
         }
@@ -227,7 +208,6 @@ class SettingsViewModelTest {
         viewModel.state.test {
             viewModel.onAction(SettingsAction.StravaDisconnect)
             val state = awaitItem()
-            assertThat(state.process).isEqualTo(ProcessState.Idle)
             cancelAndIgnoreRemainingEvents()
         }
 

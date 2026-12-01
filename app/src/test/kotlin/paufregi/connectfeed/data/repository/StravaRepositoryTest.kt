@@ -19,6 +19,7 @@ import paufregi.connectfeed.core.models.Gear
 import paufregi.connectfeed.core.models.GearType
 import paufregi.connectfeed.data.api.strava.Strava
 import paufregi.connectfeed.data.api.strava.models.ActivityDto
+import paufregi.connectfeed.data.api.strava.models.SportType
 import paufregi.connectfeed.data.api.strava.models.UpdateActivityDto
 import paufregi.connectfeed.data.api.strava.models.UpdateAthleteDto
 import retrofit2.Response
@@ -67,15 +68,15 @@ class StravaRepositoryTest {
                 id = 1,
                 name = "activity_1",
                 distance = 10234.00,
-                sportType = "Run",
-                startDate = "2018-05-02T12:15:09Z"
+                sportType = SportType.Run,
+                startDate = LocalDateTime.of(2018, 5, 2, 12, 15, 9)
             ),
             ActivityDto(
                 id = 2,
                 name = "activity_2",
                 distance = 17759.00,
-                sportType = "Ride",
-                startDate = "2018-04-30T12:35:51Z"
+                sportType = SportType.Ride,
+                startDate = LocalDateTime.of(2018, 4, 30, 12, 35, 51)
             )
         )
         coEvery { strava.getActivities(perPage = any()) } returns Response.success(activities)
