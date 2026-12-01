@@ -6,36 +6,46 @@ import io.mockk.clearAllMocks
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.confirmVerified
+import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import paufregi.connectfeed.core.usecases.ConnectStrava
+import paufregi.connectfeed.core.usecases.GetUser
 import paufregi.connectfeed.core.utils.failure
-import paufregi.connectfeed.presentation.ui.models.ProcessState
+import paufregi.connectfeed.presentation.ui.models.Status
 import paufregi.connectfeed.presentation.utils.MainDispatcherRule
+import paufregi.connectfeed.user
 
 @ExperimentalCoroutinesApi
 class StravaViewModelTest {
 
     private val connectStrava = mockk<ConnectStrava>()
+    private val getUser = mockk<GetUser>()
 
     private lateinit var viewModel: StravaViewModel
 
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
+    fun createViewModel() =
+        StravaViewModel(getUser, connectStrava)
+
     @Before
     fun setup(){
-        viewModel = StravaViewModel(connectStrava)
+        every { getUser() } returns flowOf(user)
     }
 
     @After
     fun tearDown(){
-        confirmVerified(connectStrava)
+        verify { getUser() }
+        confirmVerified(getUser, connectStrava)
         clearAllMocks()
     }
 
@@ -43,20 +53,20 @@ class StravaViewModelTest {
     fun `Initial state`() = runTest {
         viewModel.state.test {
             val state = awaitItem()
-            assertThat(state.process).isEqualTo(ProcessState.Idle)
+            assertThat(state).isEqualTo(Status.Loading)
             cancelAndIgnoreRemainingEvents()
         }
     }
 
     @Test
-    fun `Exchange token`() = runTest {
+    fun `Authorize strava`() = runTest {
         coEvery { connectStrava(any()) } returns Result.success(Unit)
 
         viewModel.state.test {
-            viewModel.exchangeToken("code")
+            viewModel.authorize("code")
             skipItems(1)
             val state = awaitItem()
-            assertThat(state.process).isEqualTo(ProcessState.Success("Strava linked"))
+            assertThat(state).isEqualTo(Status.Success("Strava linked"))
             cancelAndIgnoreRemainingEvents()
         }
 
@@ -64,14 +74,14 @@ class StravaViewModelTest {
     }
 
     @Test
-    fun `Exchange token - failure`() = runTest {
+    fun `Authorize strava - failure`() = runTest {
         coEvery { connectStrava(any()) } returns Result.failure("error")
 
         viewModel.state.test {
-            viewModel.exchangeToken("code")
+            viewModel.authorize("code")
             skipItems(1)
             val state = awaitItem()
-            assertThat(state.process).isEqualTo(ProcessState.Failure("Link failed"))
+            assertThat(state).isEqualTo(Status.Failure("error"))
             cancelAndIgnoreRemainingEvents()
         }
 
