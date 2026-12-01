@@ -19,11 +19,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import paufregi.connectfeed.core.models.Weight
+import paufregi.connectfeed.core.usecases.GetUser
 import paufregi.connectfeed.core.usecases.SyncStravaWeight
 import paufregi.connectfeed.core.usecases.SyncWeight
 import paufregi.connectfeed.core.utils.RenphoReader
 import paufregi.connectfeed.core.utils.failure
-import paufregi.connectfeed.presentation.ui.models.ProcessState
+import paufregi.connectfeed.presentation.ui.models.Status
 import paufregi.connectfeed.presentation.utils.MainDispatcherRule
 import java.time.Instant
 import java.util.Date
@@ -31,6 +32,7 @@ import java.util.Date
 @ExperimentalCoroutinesApi
 class SyncWeightViewModelTest {
 
+    private val getUser = mockk<GetUser>()
     private val syncWeight = mockk<SyncWeight>()
     private val syncStravaWeight = mockk<SyncStravaWeight>()
 
@@ -43,7 +45,7 @@ class SyncWeightViewModelTest {
     fun setup(){
         mockkObject(RenphoReader)
 
-        viewModel = SyncWeightViewModel(syncWeight, syncStravaWeight)
+        viewModel = SyncWeightViewModel(getUser, syncWeight)
     }
 
     @After
@@ -81,7 +83,7 @@ class SyncWeightViewModelTest {
             viewModel.updateWeight(inputStream)
             skipItems(2)
             val state = awaitItem()
-            assertThat(state.process).isEqualTo(ProcessState.Success("Sync succeeded"))
+            assertThat(state).isEqualTo(Status.Success("Sync succeeded"))
             cancelAndIgnoreRemainingEvents()
         }
         coVerify {
@@ -97,7 +99,7 @@ class SyncWeightViewModelTest {
             viewModel.updateWeight(null)
             skipItems(1)
             val state = awaitItem()
-            assertThat(state.process).isEqualTo(ProcessState.Failure("Nothing to sync"))
+            assertThat(state).isEqualTo(Status.Failure("Nothing to sync"))
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -112,7 +114,7 @@ class SyncWeightViewModelTest {
             viewModel.updateWeight(inputStream)
             skipItems(1)
             val state = awaitItem()
-            assertThat(state.process).isEqualTo(ProcessState.Failure("Nothing to sync"))
+            assertThat(state).isEqualTo(Status.Failure("Nothing to sync"))
             cancelAndIgnoreRemainingEvents()
         }
         verify { RenphoReader.read(inputStream) }
@@ -146,7 +148,7 @@ class SyncWeightViewModelTest {
             viewModel.updateWeight(inputStream)
             skipItems(2)
             val state = awaitItem()
-            assertThat(state.process).isEqualTo(ProcessState.Failure("Garmin sync failed"))
+            assertThat(state).isEqualTo(Status.Failure("Garmin sync failed"))
             cancelAndIgnoreRemainingEvents()
         }
         coVerify {
@@ -184,7 +186,7 @@ class SyncWeightViewModelTest {
             viewModel.updateWeight(inputStream)
             skipItems(2)
             val state = awaitItem()
-            assertThat(state.process).isEqualTo(ProcessState.Failure("Strava sync failed"))
+            assertThat(state).isEqualTo(Status.Failure("Strava sync failed"))
             cancelAndIgnoreRemainingEvents()
         }
         coVerify {
@@ -222,7 +224,7 @@ class SyncWeightViewModelTest {
             viewModel.updateWeight(inputStream)
             skipItems(2)
             val state = awaitItem()
-            assertThat(state.process).isEqualTo(ProcessState.Failure("Garmin & Strava sync failed"))
+            assertThat(state).isEqualTo(Status.Failure("Garmin & Strava sync failed"))
             cancelAndIgnoreRemainingEvents()
         }
         coVerify {
