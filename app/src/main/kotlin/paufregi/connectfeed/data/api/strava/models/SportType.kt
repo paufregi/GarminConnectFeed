@@ -6,6 +6,7 @@ sealed class SportType(val key: String, val type: ActivityType){
     // Run
     data object Run: SportType("Run", ActivityType.Running) // Run
     data object TrailRun: SportType("TrailRun", ActivityType.Running) // TrailRun
+    data object VirtualRun: SportType("VirtualRun", ActivityType.Running) // VirtualRun
 
     // Cycling
     data object Ride: SportType("Ride", ActivityType.Cycling) // Ride

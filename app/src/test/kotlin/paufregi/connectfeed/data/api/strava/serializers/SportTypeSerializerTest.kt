@@ -24,6 +24,13 @@ class SportTypeSerializerTest {
     }
 
     @Test
+    fun `Serialize SportType VirtualRun to JSON`() {
+        val res = json.encodeToString(SportTypeSerializer, SportType.VirtualRun)
+
+        assertThat(res).isEqualTo("\"VirtualRun\"")
+    }
+
+    @Test
     fun `Serialize SportType Ride to JSON`() {
         val res = json.encodeToString(SportTypeSerializer, SportType.Ride)
 
@@ -175,6 +182,13 @@ class SportTypeSerializerTest {
         val res = json.decodeFromString(SportTypeSerializer, "\"TrailRun\"")
 
         assertThat(res).isEqualTo(SportType.TrailRun)
+    }
+
+    @Test
+    fun `Deserialize JSON to SportType VirtualRun`() {
+        val res = json.decodeFromString(SportTypeSerializer, "\"VirtualRun\"")
+
+        assertThat(res).isEqualTo(SportType.VirtualRun)
     }
 
     @Test

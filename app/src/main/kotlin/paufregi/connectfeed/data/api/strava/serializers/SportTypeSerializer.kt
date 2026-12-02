@@ -19,6 +19,7 @@ object SportTypeSerializer : KSerializer<SportType> {
         when (decoder.decodeString()) {
             "Run" -> SportType.Run
             "TrailRun" -> SportType.TrailRun
+            "VirtualRun" -> SportType.VirtualRun
             "Ride" -> SportType.Ride
             "MountainBikeRide" -> SportType.MountainBikeRide
             "GravelRide" -> SportType.GravelRide
