@@ -18,7 +18,7 @@ data class ActivityDto(
     val sportType: SportType,
     @SerialName("distance")
     val distance: Double,
-    @SerialName("start_date")
+    @SerialName("start_date_local")
     @Serializable(with = LocalDateTimeSerializer::class)
     val startDate: LocalDateTime,
 )
