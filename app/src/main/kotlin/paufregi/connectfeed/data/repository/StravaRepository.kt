@@ -30,14 +30,14 @@ class StravaRepository @Inject constructor(
         description: String?,
         commute: Boolean?,
         gear: Gear?,
-    ): Result<Unit> {
-        val request = UpdateActivityDto(
-            name = name,
-            description = description,
-            commute = commute,
-            gearId = gear?.stravaId,
-        )
-        return strava.updateActivity(activity.id, request)
-            .toResult()
-    }
+    ): Result<Unit> =
+        activity.stravaId?.let {
+            val request = UpdateActivityDto(
+                name = name,
+                description = description,
+                commute = commute,
+                gearId = gear?.stravaId,
+            )
+            strava.updateActivity(it, request).toResult()
+        } ?: Result.failure(IllegalArgumentException("Activity cannot be null"))
 }

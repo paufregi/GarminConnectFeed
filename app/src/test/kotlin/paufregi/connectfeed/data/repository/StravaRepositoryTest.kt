@@ -143,6 +143,7 @@ class StravaRepositoryTest {
             distance = 17803.00,
             type = ActivityType.Cycling,
             date = LocalDateTime.of(2022, 5, 2, 12, 15, 9),
+            stravaId = 10
         )
         val gear = Gear(
             id = "gear-id",
@@ -170,7 +171,7 @@ class StravaRepositoryTest {
         )
 
         assertThat(res.isSuccess).isTrue()
-        coVerify { strava.updateActivity(activity.id, expectedRequest) }
+        coVerify { strava.updateActivity(activity.stravaId!!, expectedRequest) }
     }
 
     @Test
@@ -183,6 +184,7 @@ class StravaRepositoryTest {
             distance = 17803.00,
             type = ActivityType.Cycling,
             date = LocalDateTime.of(2022, 5, 2, 12, 15, 9),
+            stravaId = 10
         )
         val name = "newName"
         val description = "newDescription"
@@ -204,7 +206,7 @@ class StravaRepositoryTest {
         )
 
         assertThat(res.isSuccess).isTrue()
-        coVerify { strava.updateActivity(activity.id, expectedRequest) }
+        coVerify { strava.updateActivity(activity.stravaId!!, expectedRequest) }
     }
 
     @Test
@@ -217,6 +219,7 @@ class StravaRepositoryTest {
             distance = 17803.00,
             type = ActivityType.Cycling,
             date = LocalDateTime.of(2022, 5, 2, 12, 15, 9),
+            stravaId = 10
         )
         val name = "newName"
         val description = "newDescription"
@@ -238,6 +241,38 @@ class StravaRepositoryTest {
         )
 
         assertThat(res.isSuccess).isFalse()
-        coVerify { strava.updateActivity(activity.id, expectedRequest) }
+        coVerify { strava.updateActivity(activity.stravaId!!, expectedRequest) }
+    }
+
+    @Test
+    fun `Update strava activity - no strava activity`() = runTest {
+        coEvery { strava.updateActivity(any(), any()) } returns Response.success(Unit)
+
+        val activity = Activity(
+            id = 1,
+            name = "activity",
+            distance = 17803.00,
+            type = ActivityType.Cycling,
+            date = LocalDateTime.of(2022, 5, 2, 12, 15, 9),
+        )
+        val gear = Gear(
+            id = "gear-id",
+            stravaId = "strava-gear-id",
+            name = "activity",
+            type = GearType.Bike,
+        )
+        val name = "newName"
+        val description = "newDescription"
+        val commute = true
+
+        val res = repo.updateActivity(
+            activity = activity,
+            name = name,
+            description = description,
+            commute = commute,
+            gear = gear
+        )
+
+        assertThat(res.isSuccess).isFalse()
     }
 }
