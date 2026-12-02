@@ -22,7 +22,7 @@ data class ActivityDto(
     val distance: Double,
     @SerialName("trainingEffectLabel")
     val trainingEffectLabel: String?,
-    @SerialName("beginTimestamp")
+    @SerialName("startTimeLocal")
     @Serializable(with = LocalDateTimeSerializer::class)
     val beginTimestamp: LocalDateTime,
     @SerialName("workoutId")

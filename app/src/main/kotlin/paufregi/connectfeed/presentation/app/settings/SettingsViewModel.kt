@@ -6,7 +6,9 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -38,15 +40,18 @@ class SettingsViewModel @Inject constructor(
     @param:Named("currentVersion") val version: String,
     @param:Named("StravaAuthUri") val stravaAuthUri: Uri,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(SettingsState(currentVersion = Version.parse(version)))
+    private val _state = MutableStateFlow(
+        SettingsState(currentVersion = Version.parse(version))
+    )
 
-    val state = combine(
+    val state =
+        combine(
         _state,
         getUser(),
         isStravaConnected(),
     ) { state, user, strava -> state.copy(user = user, hasStrava = strava) }
         .onStart { load() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000L), _state.value)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), _state.value)
 
     internal fun injectState(state: SettingsState) {
         _state.value = state
@@ -54,7 +59,6 @@ class SettingsViewModel @Inject constructor(
 
     private fun load() = viewModelScope.launch {
         _state.update { it.copy(updating = true) }
-
         getLatestRelease()
             .onSuccess { rel -> _state.update { it.copy(latestRelease = rel, updating = false) } }
             .onFailure { _state.update { it.copy(updating = false)  } }
@@ -78,31 +82,20 @@ class SettingsViewModel @Inject constructor(
 
     private fun signOutAction() = viewModelScope.launch {
         _state.update { it.copy(loading = true) }
-        try {
-            // signOut() resets the whole auth store, Strava token included.
-            signOut()
-        } catch (e: IOException) {
-            notification.show("Failed to sign out: ${e.message}")
-        } finally {
-            _state.update { it.copy(loading = false) }
-        }
+        signOut()
+        _state.update { it.copy(loading = false) }
     }
 
     private fun signOutStravaAction() = viewModelScope.launch {
         _state.update { it.copy(loading = true) }
-        try {
-            disconnectStrava()
-        } catch (e: IOException) {
-            notification.show("Failed to disconnect Strava: ${e.message}")
-        } finally {
-            _state.update { it.copy(loading = false) }
-        }
+        disconnectStrava()
+        _state.update { it.copy(loading = false) }
     }
 
     private fun updateAction() = viewModelScope.launch {
-        state.value.latestRelease?.let {
+        state.value.latestRelease?.let { release ->
             _state.update { it.copy(updating = true) }
-            downloader.downloadApk(it)
+            downloader.downloadApk(release)
         }
     }
 }

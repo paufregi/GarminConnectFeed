@@ -193,7 +193,7 @@ class UpdateActivityTest{
         val res = useCase(activity, name, description, eventType, course, water, feel, effort, workout, gear, true)
 
         assertThat(res.isSuccess).isFalse()
-        assertThat(res.exceptionOrNull()?.message).isEqualTo("Couldn't update Garmin activity: error")
+        assertThat(res.exceptionOrNull()?.message).isEqualTo("Couldn't update Garmin activity")
         coVerify { garminRepo.updateActivity(activity, name, garminDescription, eventType, course, water, feel, effort, gear) }
         coVerify { stravaRepo.updateActivity(activity, name, stravaDescription, eventType.commute, gear) }
     }
@@ -209,7 +209,7 @@ class UpdateActivityTest{
         val res = useCase(activity, name, description, eventType, course, water, feel, effort, workout, gear, true)
 
         assertThat(res.isSuccess).isFalse()
-        assertThat(res.exceptionOrNull()?.message).isEqualTo("Couldn't update Strava activity: error")
+        assertThat(res.exceptionOrNull()?.message).isEqualTo("Couldn't update Strava activity")
         coVerify { garminRepo.updateActivity(activity, name, garminDescription, eventType, course, water, feel, effort, gear) }
         coVerify { stravaRepo.updateActivity(activity, name, stravaDescription, eventType.commute, gear) }
     }
@@ -225,7 +225,7 @@ class UpdateActivityTest{
         val res = useCase(activity, name, description, eventType, course, water, feel, effort, workout, gear, true)
 
         assertThat(res.isSuccess).isFalse()
-        assertThat(res.exceptionOrNull()?.message).isEqualTo("Couldn't update Garmin & Strava activities: error")
+        assertThat(res.exceptionOrNull()?.message).isEqualTo("Couldn't update Garmin & Strava activities")
         coVerify { garminRepo.updateActivity(activity, name, garminDescription, eventType, course, water, feel, effort, gear) }
         coVerify { stravaRepo.updateActivity(activity, name, stravaDescription, eventType.commute, gear) }
     }

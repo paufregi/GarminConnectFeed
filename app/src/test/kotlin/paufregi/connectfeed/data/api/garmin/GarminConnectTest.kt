@@ -122,9 +122,9 @@ class GarminConnectTest {
                 name = "Activity 1",
                 distance = 17803.69921875,
                 trainingEffectLabel = "RECOVERY",
-                type = ActivityTypeDto(id = 10, key = "road_biking", type = ActivityType.Cycling),
+                type = ActivityTypeDto(id = 10, key = "road_biking", type = ActivityType.RoadBiking),
                 eventType = EventType.Transportation,
-                beginTimestamp = LocalDateTime.of(2024, 10, 24, 20, 25),
+                beginTimestamp = LocalDateTime.of(2024, 10, 24, 20, 15),
                 workoutId = 1
             ),
             ActivityDto(
@@ -132,7 +132,7 @@ class GarminConnectTest {
                 name = "Activity 2",
                 distance = 17759.779296875,
                 trainingEffectLabel = "RECOVERY",
-                type = ActivityTypeDto(id = 10, key = "road_biking", type = ActivityType.Cycling),
+                type = ActivityTypeDto(id = 10, key = "road_biking", type = ActivityType.RoadBiking),
                 eventType = EventType.Transportation,
                 beginTimestamp = LocalDateTime.of(2024, 10, 24, 6, 52, 48),
                 workoutId = 2
@@ -207,7 +207,7 @@ class GarminConnectTest {
 
         val expected = listOf(
             CourseDto(id = 1, name = "Course 1", distance = 10234.81, type = ActivityTypeDto(id = 1, key = "running", type = ActivityType.Running)),
-            CourseDto(id = 2, name = "Course 2", distance = 15007.59, type = ActivityTypeDto(id = 10, key = "road_biking", type = ActivityType.Cycling))
+            CourseDto(id = 2, name = "Course 2", distance = 15007.59, type = ActivityTypeDto(id = 10, key = "road_biking", type = ActivityType.RoadBiking))
         )
 
         assertThat(res.isSuccessful).isTrue()

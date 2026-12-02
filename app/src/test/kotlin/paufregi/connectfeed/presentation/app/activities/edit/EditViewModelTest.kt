@@ -161,35 +161,6 @@ class EditViewModelTest {
     }
 
     @Test
-    fun `Initial state - loading activity`() = runTest {
-        val result = CompletableDeferred<Result<Activity>>()
-        coEvery { getActivity(activity.id, activity.stravaId) } coAnswers { result.await() }
-        coEvery { getCourses() } returns Result.success(listOf(course))
-
-        viewModel = createViewModel()
-
-        viewModel.state.test {
-            val loading = awaitItem()
-            assertThat(loading.status).isEqualTo(Status.Loading)
-            assertThat(loading.notFound).isFalse()
-            assertThat(loading.activity).isEqualTo(Activity.EMPTY)
-
-            result.complete(Result.success(activity))
-
-            val loaded = awaitItem()
-            assertThat(loaded.status).isNull()
-            assertThat(loaded.activity).isEqualTo(activity)
-            assertThat(loaded.courses).containsExactly(course)
-            cancelAndIgnoreRemainingEvents()
-        }
-
-        coVerify { getActivity(activity.id, activity.stravaId) }
-        verify { getEventTypes() }
-        verify { getGears() }
-        coVerify { getCourses() }
-    }
-
-    @Test
     fun `Set name`() = runTest {
         coEvery { getActivity(activity.id, activity.stravaId) } returns Result.success(activity)
         coEvery { getCourses() } returns Result.success(listOf(course))

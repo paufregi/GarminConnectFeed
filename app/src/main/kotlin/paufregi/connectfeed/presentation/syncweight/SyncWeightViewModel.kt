@@ -59,7 +59,7 @@ class SyncWeightViewModel @Inject constructor(
 
             syncWeight(weights)
                 .onSuccess { _state.update { Status.Success("Sync succeeded") }}
-                .onFailure { e -> _state.update { Status.Failure(e.message ?: "Unknown error") } }
+                .onFailure { e -> _state.update { Status.Failure(e.message ?: "unknown error") } }
         }
     }
 }

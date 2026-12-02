@@ -237,7 +237,7 @@ class SyncWeightViewModelTest {
 
             assertThat(awaitItem()).isEqualTo(Status.Loading)
             syncResult.complete(Result.failure(Exception()))
-            assertThat(awaitItem()).isEqualTo(Status.Failure("Unknown error"))
+            assertThat(awaitItem()).isEqualTo(Status.Failure("unknown error"))
             cancelAndIgnoreRemainingEvents()
         }
 

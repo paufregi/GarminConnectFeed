@@ -21,8 +21,8 @@ class StravaViewModel @Inject constructor(
 
     private val _state = MutableStateFlow<Status>(Status.Loading)
 
-    val state = _state.stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000L), _state.value)
-    val user = getUser().stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000L), null)
+    val state = _state.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), _state.value)
+    val user = getUser().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), null)
 
     private var started = false
 

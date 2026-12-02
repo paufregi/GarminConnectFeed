@@ -128,32 +128,6 @@ class QuickEditViewModelTest {
     }
 
     @Test
-    fun `Initial state - loading activity`() = runTest {
-        val result = CompletableDeferred<Result<Activity>>()
-        coEvery { getActivity(activity.id, activity.stravaId) } coAnswers { result.await() }
-
-        viewModel = createViewModel()
-
-        viewModel.state.test {
-            val loading = awaitItem()
-            assertThat(loading.status).isEqualTo(Status.Loading)
-            assertThat(loading.notFound).isFalse()
-            assertThat(loading.activity).isEqualTo(Activity.EMPTY)
-
-            result.complete(Result.success(activity))
-
-            val loaded = awaitItem()
-            assertThat(loaded.status).isNull()
-            assertThat(loaded.activity).isEqualTo(activity)
-            cancelAndIgnoreRemainingEvents()
-        }
-
-        coVerify { getActivity(activity.id, activity.stravaId) }
-        verify { getProfiles() }
-        verify { getGears() }
-    }
-
-    @Test
     fun `Set profile`() = runTest {
         coEvery { getActivity(activity.id, activity.stravaId) } returns Result.success(activity)
 

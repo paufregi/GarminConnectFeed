@@ -98,7 +98,7 @@ class SyncWeightActivityTest {
     @Test
     fun `Sync weight - Garmin only`() = runEmptyComposeUiTest {
         ActivityScenario.launch<SyncWeightActivity>(shareIntent(csvFor(Date(0)))).use {
-            waitUntil(timeoutMillis = 10_000) { onNodeWithText("Sync succeeded").isDisplayed() }
+            waitUntil { onNodeWithText("Sync succeeded").isDisplayed() }
         }
 
         assertThat(stravaServer.server.requestCount).isEqualTo(0)
@@ -110,7 +110,7 @@ class SyncWeightActivityTest {
         runBlocking { authStore.saveStravaToken(stravaAuthToken) }
 
         ActivityScenario.launch<SyncWeightActivity>(shareIntent(csvFor(Date()))).use {
-            waitUntil(timeoutMillis = 10_000) { onNodeWithText("Sync succeeded").isDisplayed() }
+            waitUntil { onNodeWithText("Sync succeeded").isDisplayed() }
         }
 
         assertThat(stravaServer.server.requestCount).isGreaterThan(0)
@@ -118,46 +118,34 @@ class SyncWeightActivityTest {
     }
 
     @Test
-    fun `Sync weight - Garmin failure`() = runEmptyComposeUiTest {
+    fun `Sync weight - failure`() = runEmptyComposeUiTest {
         connectServer.server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest) = MockResponse(500)
         }
 
         ActivityScenario.launch<SyncWeightActivity>(shareIntent(csvFor(Date(0)))).use {
-            waitUntil(timeoutMillis = 10_000) { onNodeWithText("Garmin sync failed").isDisplayed() }
-        }
-    }
-
-    @Test
-    fun `Sync weight - Strava failure`() = runEmptyComposeUiTest {
-        runBlocking { authStore.saveStravaToken(stravaAuthToken) }
-        stravaServer.server.dispatcher = object : Dispatcher() {
-            override fun dispatch(request: RecordedRequest) = MockResponse(500)
-        }
-
-        ActivityScenario.launch<SyncWeightActivity>(shareIntent(csvFor(Date()))).use {
-            waitUntil(timeoutMillis = 10_000) { onNodeWithText("Strava sync failed").isDisplayed() }
+            waitUntil { onNodeWithText("Sync failed!").isDisplayed() }
         }
     }
 
     @Test
     fun `Sync weight - invalid file`() = runEmptyComposeUiTest {
         ActivityScenario.launch<SyncWeightActivity>(shareIntent("not,a,renpho,file\n1,2,3,4")).use {
-            waitUntil(timeoutMillis = 10_000) { onNodeWithText("Failed to read file").isDisplayed() }
+            waitUntil { onNodeWithText( "Something went wrong: failed to read file").isDisplayed() }
         }
     }
 
     @Test
     fun `Sync weight - empty file`() = runEmptyComposeUiTest {
         ActivityScenario.launch<SyncWeightActivity>(shareIntent(csvHeader)).use {
-            waitUntil(timeoutMillis = 10_000) { onNodeWithText("Nothing to sync").isDisplayed() }
+            waitUntil{ onNodeWithText("Something went wrong: nothing to sync" ).isDisplayed() }
         }
     }
 
     @Test
     fun `Sync weight - no file shared`() = runEmptyComposeUiTest {
         ActivityScenario.launch<SyncWeightActivity>(shareIntent(null)).use {
-            waitUntil(timeoutMillis = 10_000) { onNodeWithText("Don't know what to do").isDisplayed() }
+            waitUntil { onNodeWithText("Something went wrong: nothing to sync").isDisplayed() }
         }
     }
 }

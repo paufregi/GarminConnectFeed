@@ -9,13 +9,16 @@ import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import paufregi.connectfeed.core.models.User
 import paufregi.connectfeed.core.usecases.ConnectStrava
 import paufregi.connectfeed.core.usecases.GetUser
 import paufregi.connectfeed.core.utils.failure
@@ -26,65 +29,135 @@ import paufregi.connectfeed.user
 @ExperimentalCoroutinesApi
 class StravaViewModelTest {
 
-    private val connectStrava = mockk<ConnectStrava>()
     private val getUser = mockk<GetUser>()
+    private val enableStrava = mockk<ConnectStrava>()
+
+    private val code = "test-code"
 
     private lateinit var viewModel: StravaViewModel
+
+    fun createViewModel() = StravaViewModel(getUser, enableStrava)
 
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    fun createViewModel() =
-        StravaViewModel(getUser, connectStrava)
-
     @Before
-    fun setup(){
-        every { getUser() } returns flowOf(user)
-    }
+    fun setup() {}
 
     @After
-    fun tearDown(){
-        verify { getUser() }
-        confirmVerified(getUser, connectStrava)
+    fun tearDown() {
+        confirmVerified(getUser, enableStrava)
         clearAllMocks()
     }
 
     @Test
     fun `Initial state`() = runTest {
+        every { getUser() } returns flowOf(user)
+
+        viewModel = createViewModel()
+
         viewModel.state.test {
-            val state = awaitItem()
-            assertThat(state).isEqualTo(Status.Loading)
+            assertThat(awaitItem()).isEqualTo(Status.Loading)
             cancelAndIgnoreRemainingEvents()
         }
+
+        verify { getUser() }
     }
 
     @Test
-    fun `Authorize strava`() = runTest {
-        coEvery { connectStrava(any()) } returns Result.success(Unit)
+    fun `Initial user`() = runTest {
+        every { getUser() } returns flowOf(user)
 
-        viewModel.state.test {
-            viewModel.authorize("code")
-            skipItems(1)
-            val state = awaitItem()
-            assertThat(state).isEqualTo(Status.Success("Strava linked"))
+        viewModel = createViewModel()
+
+        viewModel.user.test {
+            assertThat(awaitItem()).isEqualTo(user)
             cancelAndIgnoreRemainingEvents()
         }
 
-        coVerify { connectStrava("code") }
+        verify { getUser() }
     }
 
     @Test
-    fun `Authorize strava - failure`() = runTest {
-        coEvery { connectStrava(any()) } returns Result.failure("error")
+    fun `Initial user - no user`() = runTest {
+        every { getUser() } returns flowOf(null)
 
-        viewModel.state.test {
-            viewModel.authorize("code")
-            skipItems(1)
-            val state = awaitItem()
-            assertThat(state).isEqualTo(Status.Failure("error"))
+        viewModel = createViewModel()
+
+        viewModel.user.test {
+            assertThat(awaitItem()).isNull()
             cancelAndIgnoreRemainingEvents()
         }
 
-        coVerify { connectStrava("code") }
+        verify { getUser() }
+    }
+
+    @Test
+    fun `Initial user - user updated`() = runTest {
+        val userFlow = MutableStateFlow<User?>(null)
+        every { getUser() } returns userFlow
+
+        viewModel = createViewModel()
+
+        viewModel.user.test {
+            assertThat(awaitItem()).isNull()
+
+            userFlow.value = user
+
+            assertThat(awaitItem()).isEqualTo(user)
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        verify { getUser() }
+    }
+
+    @Test
+    fun `Exchange token`() = runTest {
+        val connectResult = CompletableDeferred<Result<Unit>>()
+        every { getUser() } returns flowOf(user)
+        coEvery { enableStrava(any()) } coAnswers { connectResult.await() }
+
+        viewModel = createViewModel()
+
+        viewModel.state.test {
+            assertThat(awaitItem()).isEqualTo(Status.Loading)
+            viewModel.injectState(Status.Failure("previous"))
+            assertThat(awaitItem()).isEqualTo(Status.Failure("previous"))
+
+            viewModel.authorize(code)
+
+            assertThat(awaitItem()).isEqualTo(Status.Loading)
+            connectResult.complete(Result.success(Unit))
+            assertThat(awaitItem()).isEqualTo(Status.Success("Strava linked"))
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        verify { getUser() }
+        coVerify { enableStrava(code) }
+    }
+
+    @Test
+    fun `Exchange token - failure`() = runTest {
+        val connectResult = CompletableDeferred<Result<Unit>>()
+        every { getUser() } returns flowOf(user)
+        coEvery { enableStrava(any()) } coAnswers { connectResult.await() }
+
+        viewModel = createViewModel()
+
+        viewModel.state.test {
+            assertThat(awaitItem()).isEqualTo(Status.Loading)
+            viewModel.injectState(Status.Failure("previous"))
+            assertThat(awaitItem()).isEqualTo(Status.Failure("previous"))
+
+            viewModel.authorize(code)
+
+            assertThat(awaitItem()).isEqualTo(Status.Loading)
+            connectResult.complete(Result.failure("error"))
+            assertThat(awaitItem()).isEqualTo(Status.Failure("error"))
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        verify { getUser() }
+        coVerify { enableStrava(code) }
     }
 }

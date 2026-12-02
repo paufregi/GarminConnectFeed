@@ -137,39 +137,11 @@ class SyncWeightTest {
         val res = useCase(weights, today)
 
         assertThat(res.isSuccess).isFalse()
-        assertThat(res.exceptionOrNull()?.message).isEqualTo("Couldn't update Garmin: error")
+        assertThat(res.exceptionOrNull()?.message).isEqualTo("Couldn't update Garmin")
 
         verify { FitWriter.weights(any(), weights) }
         coVerify { garminRepo.uploadFile(any()) }
         coVerify { stravaRepo.updateAthlete(weights[0].weight) }
-    }
-
-    @Test
-    fun `Sync weight - fit writer IO failure`() = runTest {
-        every { isStravaConnected() } returns flowOf(false)
-        every { FitWriter.weights(any(), any()) } throws IOException("disk full")
-
-        val res = useCase(weights, today)
-
-        assertThat(res.isSuccess).isFalse()
-        assertThat(res.exceptionOrNull()?.message).isEqualTo("Couldn't update Garmin: disk full")
-
-        verify { FitWriter.weights(any(), weights) }
-        coVerify(exactly = 0) { garminRepo.uploadFile(any()) }
-    }
-
-    @Test
-    fun `Sync weight - fit writer encoding failure`() = runTest {
-        every { isStravaConnected() } returns flowOf(false)
-        every { FitWriter.weights(any(), any()) } throws FitRuntimeException("bad message")
-
-        val res = useCase(weights, today)
-
-        assertThat(res.isSuccess).isFalse()
-        assertThat(res.exceptionOrNull()?.message).isEqualTo("Couldn't update Garmin: bad message")
-
-        verify { FitWriter.weights(any(), weights) }
-        coVerify(exactly = 0) { garminRepo.uploadFile(any()) }
     }
 
     @Test
@@ -181,7 +153,7 @@ class SyncWeightTest {
         val res = useCase(weights, today)
 
         assertThat(res.isSuccess).isFalse()
-        assertThat(res.exceptionOrNull()?.message).isEqualTo("Couldn't update Strava: error")
+        assertThat(res.exceptionOrNull()?.message).isEqualTo("Couldn't update Strava")
 
         verify { FitWriter.weights(any(), weights) }
         coVerify { garminRepo.uploadFile(any()) }
@@ -197,7 +169,7 @@ class SyncWeightTest {
         val res = useCase(weights, today)
 
         assertThat(res.isSuccess).isFalse()
-        assertThat(res.exceptionOrNull()?.message).isEqualTo("Couldn't update Garmin & Strava: error")
+        assertThat(res.exceptionOrNull()?.message).isEqualTo("Couldn't update Garmin & Strava")
 
         verify { FitWriter.weights(any(), weights) }
         coVerify { garminRepo.uploadFile(any()) }

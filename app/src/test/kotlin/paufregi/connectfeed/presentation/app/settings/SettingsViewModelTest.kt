@@ -10,6 +10,7 @@ import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -153,18 +154,20 @@ class SettingsViewModelTest {
 
     @Test
     fun `Refresh user`() = runTest {
-        coEvery { refreshUser() } returns Result.success(Unit)
+        val result = CompletableDeferred<Result<Unit>>()
+        coEvery { refreshUser() } coAnswers { result.await() }
         every { isStravaConnected() } returns flowOf(true)
         coEvery { getLatestRelease() } returns Result.success(release)
 
         viewModel = createViewModel()
 
         viewModel.state.test {
+            expectMostRecentItem()
+
             viewModel.onAction(SettingsAction.RefreshUser)
-            skipItems(1)
-            val state = awaitItem()
-            assertThat(state.loading).isFalse()
-            assertThat(state.updating).isFalse()
+            assertThat(awaitItem().loading).isTrue()
+            result.complete(Result.success(Unit))
+            assertThat(awaitItem().loading).isFalse()
             cancelAndIgnoreRemainingEvents()
         }
 
@@ -176,38 +179,43 @@ class SettingsViewModelTest {
 
     @Test
     fun `Sign out`() = runTest {
-        coEvery { signOut() } returns Unit
-        coEvery { disconnectStrava() } returns Unit
+        val result = CompletableDeferred<Unit>()
+        coEvery { signOut() } coAnswers { result.await() }
         every { isStravaConnected() } returns flowOf(true)
         coEvery { getLatestRelease() } returns Result.success(release)
 
         viewModel = createViewModel()
 
         viewModel.state.test {
+            expectMostRecentItem()
             viewModel.onAction(SettingsAction.SignOut)
-            val state = awaitItem()
-            assertThat(state.user).isEqualTo(user)
+            assertThat(awaitItem().loading).isTrue()
+            result.complete(Unit)
+            assertThat(awaitItem().loading).isFalse()
             cancelAndIgnoreRemainingEvents()
         }
 
         coVerify {
             signOut()
-            disconnectStrava()
             getLatestRelease()
         }
     }
 
     @Test
-    fun `Sign out strava`() = runTest {
-        coEvery { disconnectStrava() } returns Unit
+    fun `Sign out Strava`() = runTest {
+        val result = CompletableDeferred<Unit>()
+        coEvery { disconnectStrava() } coAnswers { result.await() }
         every { isStravaConnected() } returns flowOf(true)
         coEvery { getLatestRelease() } returns Result.success(release)
 
         viewModel = createViewModel()
 
         viewModel.state.test {
+            expectMostRecentItem()
             viewModel.onAction(SettingsAction.StravaDisconnect)
-            val state = awaitItem()
+            assertThat(awaitItem().loading).isTrue()
+            result.complete(Unit)
+            assertThat(awaitItem().loading).isFalse()
             cancelAndIgnoreRemainingEvents()
         }
 
@@ -227,10 +235,11 @@ class SettingsViewModelTest {
         viewModel = createViewModel()
 
         viewModel.state.test {
+            expectMostRecentItem()
             viewModel.onAction(SettingsAction.Update)
+            assertThat(awaitItem().updating).isTrue()
             cancelAndIgnoreRemainingEvents()
         }
-        viewModel.onAction(SettingsAction.Update)
 
         coVerify {
             downloader.downloadApk(release)
