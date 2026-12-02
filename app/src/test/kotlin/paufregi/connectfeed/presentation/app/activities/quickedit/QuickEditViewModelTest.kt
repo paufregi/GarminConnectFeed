@@ -139,6 +139,7 @@ class QuickEditViewModelTest {
 
             val state = awaitItem()
             assertThat(state.profile).isEqualTo(profile)
+            assertThat(state.water).isEqualTo(profile.water)
             assertThat(state.canSave).isTrue()
             cancelAndIgnoreRemainingEvents()
         }

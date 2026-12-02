@@ -67,7 +67,7 @@ class QuickEditViewModel @AssistedInject constructor(
     }
 
     fun onAction(action: QuickEditAction) = when (action) {
-        is QuickEditAction.SetProfile -> _state.updateIf({action.profile == null || action.profile.compatible(it.activity)}) { it.copy(profile = action.profile) }
+        is QuickEditAction.SetProfile -> _state.updateIf({action.profile == null || action.profile.compatible(it.activity)}) { it.copy(profile = action.profile, water = action.profile?.water) }
         is QuickEditAction.SetGear -> _state.updateIf( { action.gear.compatible(it.activity) } ) { it.copy(gear = action.gear) }
         is QuickEditAction.SetDescription -> _state.update { it.copy(description = action.description) }
         is QuickEditAction.SetWater -> _state.update { it.copy(water = action.water) }
