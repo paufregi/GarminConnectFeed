@@ -55,7 +55,7 @@ class ProfilesViewModelTest {
 
         viewModel.state.test {
             val state = awaitItem()
-            assertThat(state.isLoading).isFalse()
+            assertThat(state.loading).isFalse()
             assertThat(state.profiles).containsExactly(profile, otherProfile).inOrder()
             cancelAndIgnoreRemainingEvents()
         }
@@ -71,7 +71,7 @@ class ProfilesViewModelTest {
 
         viewModel.state.test {
             val state = awaitItem()
-            assertThat(state.isLoading).isFalse()
+            assertThat(state.loading).isFalse()
             assertThat(state.profiles).isEmpty()
             cancelAndIgnoreRemainingEvents()
         }
@@ -88,13 +88,13 @@ class ProfilesViewModelTest {
 
         viewModel.state.test {
             val loading = awaitItem()
-            assertThat(loading.isLoading).isTrue()
+            assertThat(loading.loading).isTrue()
             assertThat(loading.profiles).isEmpty()
 
             profilesResult.complete(listOf(profile))
 
             val state = awaitItem()
-            assertThat(state.isLoading).isFalse()
+            assertThat(state.loading).isFalse()
             assertThat(state.profiles).containsExactly(profile)
             cancelAndIgnoreRemainingEvents()
         }

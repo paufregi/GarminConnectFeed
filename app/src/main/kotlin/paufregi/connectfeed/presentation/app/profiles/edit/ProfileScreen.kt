@@ -159,7 +159,7 @@ internal fun ProfileContent(
                 modifier = Modifier.testTag("feel_and_effort_toggle"),
             )
             Toggle(
-                label = "Training effect",
+                label = "Training benefit in description",
                 checked = state.profile.trainingEffect,
                 onChange = { onAction(ProfileAction.SetTrainingEffect(it)) },
                 modifier = Modifier.testTag("training_effect_toggle"),

@@ -9,7 +9,9 @@ import java.time.LocalDateTime
 class ActivitiesPreview : PreviewParameterProvider<ActivitiesState> {
     override val values = sequenceOf(
         ActivitiesState(),
+        ActivitiesState(loading = false),
         ActivitiesState(
+            loading = false,
             activities = listOf(
                 Activity(
                     id = 1,

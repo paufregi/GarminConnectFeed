@@ -60,7 +60,7 @@ internal fun ProfilesContent(
         user = user,
         currentRoute = AppRoute.Profiles,
         navigate = navigate,
-        loading = state.isLoading,
+        loading = state.loading,
         floatingActionButton = {
             FloatingActionButton(
                 onClick = onCreate,

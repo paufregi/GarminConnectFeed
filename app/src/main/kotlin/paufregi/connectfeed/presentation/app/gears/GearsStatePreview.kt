@@ -6,7 +6,9 @@ import paufregi.connectfeed.core.models.GearType
 
 class GearsStatePreview : PreviewParameterProvider<GearsState> {
     override val values = sequenceOf(
-        GearsState(),
+        GearsState(
+            loading = true
+        ),
         GearsState(
             gears = listOf(
                 Gear(
@@ -17,6 +19,7 @@ class GearsStatePreview : PreviewParameterProvider<GearsState> {
                 ),
                 Gear(
                     id = "gear-2",
+                    stravaId = "strava-2",
                     name = "Weekend bike",
                     type = GearType.Bike,
                     distance = 123456,

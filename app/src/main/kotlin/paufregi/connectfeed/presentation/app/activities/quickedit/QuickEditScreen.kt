@@ -74,10 +74,11 @@ internal fun QuickEditScreen(
     )
 }
 
+@Preview
 @Composable
 @ExperimentalMaterial3Api
 internal fun QuickEditContent(
-    state: QuickEditState,
+    @PreviewParameter(QuickEditPreview::class) state: QuickEditState,
     onAction: (QuickEditAction) -> Unit = {},
     navBack: () -> Unit = {},
     navEdit: () -> Unit = {},
@@ -109,11 +110,10 @@ internal fun QuickEditContent(
     }
 }
 
-@Preview
 @Composable
 @ExperimentalMaterial3Api
 private fun Form(
-    @PreviewParameter(QuickEditPreview::class) state: QuickEditState,
+    state: QuickEditState,
     onAction: (QuickEditAction) -> Unit = {},
     navBack: () -> Unit = {},
     navEdit: () -> Unit = {},
@@ -124,7 +124,9 @@ private fun Form(
         navBack = navAction,
         action = Icons.App.Edit,
         onAction = navEdit,
-        bottomBar = { SaveBar(state.canSave) { onAction(QuickEditAction.Save) } },
+        bottomBar = {
+            state.profile?.let{ SaveBar(state.canSave) { onAction(QuickEditAction.Save) } }
+        },
     ) { padding ->
         if(state.profile == null) {
             LazyColumn(
@@ -143,7 +145,6 @@ private fun Form(
                             profile = profile,
                             modifier = Modifier.fillMaxWidth().testTag("profile_${profile.id}"),
                             onClick = { onAction(QuickEditAction.SetProfile(profile)) },
-                            onDelete = { onAction(QuickEditAction.SetProfile(null)) }
                         )
                     }
                 }

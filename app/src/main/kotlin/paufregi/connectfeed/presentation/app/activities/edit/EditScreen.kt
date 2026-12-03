@@ -71,10 +71,11 @@ internal fun EditScreen(
     )
 }
 
+@Preview
 @Composable
 @ExperimentalMaterial3Api
 internal fun EditContent(
-    state: EditState,
+    @PreviewParameter(EditPreview::class) state: EditState,
     onAction: (EditAction) -> Unit = {},
     navBack: () -> Unit = {},
     navQuickEdit: () -> Unit = {},
@@ -106,11 +107,10 @@ internal fun EditContent(
     }
 }
 
-@Preview
 @Composable
 @ExperimentalMaterial3Api
 private fun Form(
-    @PreviewParameter(EditPreview::class) state: EditState,
+    state: EditState,
     onAction: (EditAction) -> Unit = {},
     navBack: () -> Unit = {},
     navQuickEdit: () -> Unit = {},
@@ -201,7 +201,7 @@ private fun Form(
                 )
                 state.activity.stravaId?.let {
                     Toggle(
-                        label = "Training effect",
+                        label = "Training benefit in description",
                         checked = state.trainingEffect,
                         onChange = { onAction(EditAction.SetTrainingEffect(it)) },
                     )

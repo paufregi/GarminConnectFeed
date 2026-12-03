@@ -25,7 +25,7 @@ class ProfilesScreenTest {
     fun `Empty list`() = runAndroidComposeUiTest<ComponentActivity> {
         setContent {
             ProfilesContent(
-                state = ProfilesState(isLoading = false),
+                state = ProfilesState(loading = false),
                 user = User.ANONYM,
             )
         }
@@ -38,7 +38,7 @@ class ProfilesScreenTest {
         setContent {
             ProfilesContent(
                 state = ProfilesState(
-                    isLoading = false,
+                    loading = false,
                     profiles = listOf(
                         Profile(id = 1, name = "Morning run", type = ActivityType.Running),
                         Profile(id = 2, name = "Evening ride", type = ActivityType.Cycling),
@@ -58,7 +58,7 @@ class ProfilesScreenTest {
         setContent {
             ProfilesContent(
                 state = ProfilesState(
-                    isLoading = false,
+                    loading = false,
                     profiles = listOf(Profile(id = 7, name = "Long run", type = ActivityType.Running)),
                 ),
                 user = User.ANONYM,
@@ -74,7 +74,7 @@ class ProfilesScreenTest {
     @Test
     fun `Loading state hides profile list`() = runAndroidComposeUiTest<ComponentActivity> {
         setContent {
-            ProfilesContent(state = ProfilesState(isLoading = true), user = User.ANONYM)
+            ProfilesContent(state = ProfilesState(loading = true), user = User.ANONYM)
         }
 
         onNodeWithTag("loading").assertIsDisplayed()
