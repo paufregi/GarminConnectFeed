@@ -15,5 +15,5 @@ class AppViewModel @Inject constructor(
 ) : ViewModel() {
 
     val state = getUser().map { user -> user?.let { AppState.Authenticated(it) } ?: AppState.NotAuthenticated }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000L), AppState.Loading)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, AppState.Loading)
 }
