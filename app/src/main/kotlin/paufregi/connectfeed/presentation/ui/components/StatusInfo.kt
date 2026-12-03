@@ -24,10 +24,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import paufregi.connectfeed.presentation.ui.icons.garmin.Connect
+import paufregi.connectfeed.presentation.ui.icons.Connect
+import paufregi.connectfeed.presentation.ui.icons.Strava
 import paufregi.connectfeed.presentation.ui.icons.garmin.Logo
 import paufregi.connectfeed.presentation.ui.icons.strava.Logo
-import paufregi.connectfeed.presentation.ui.icons.strava.Strava
 import paufregi.connectfeed.presentation.ui.models.ProcessState
 
 sealed class StatusInfoType(
@@ -60,7 +60,7 @@ fun StatusInfo(
             imageVector = type.icon,
             contentDescription = text,
             tint = type.color,
-            modifier = Modifier.scale(2.5f)
+            modifier = Modifier.scale(2f)
         )
         Spacer(modifier = Modifier.height(20.dp))
         Text(
