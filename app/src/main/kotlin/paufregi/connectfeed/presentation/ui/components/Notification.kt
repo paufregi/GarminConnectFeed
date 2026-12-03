@@ -43,7 +43,7 @@ fun Notification(
 
     LaunchedEffect(Unit) {
         viewModel.messages.collect {
-            notificationState.showSnackbar(it)
+            notificationState.showSnackbar(message = it, withDismissAction = true)
         }
     }
 
