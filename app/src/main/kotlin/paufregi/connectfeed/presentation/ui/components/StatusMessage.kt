@@ -44,7 +44,7 @@ fun StatusMessage(
             imageVector = icon,
             contentDescription = message,
             tint = tint,
-            modifier = Modifier.size(110.dp).testTag("icon")
+            modifier = Modifier.size(100.dp).testTag("icon")
         )
         Text(
             text = message,
