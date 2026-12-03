@@ -5,6 +5,7 @@ import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.isDisplayed
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -36,6 +37,8 @@ import paufregi.connectfeed.garminAuthDispatcher
 import paufregi.connectfeed.garminAuthPort
 import paufregi.connectfeed.garminSSODispatcher
 import paufregi.connectfeed.garminSSOPort
+import paufregi.connectfeed.githubDispatcher
+import paufregi.connectfeed.githubPort
 import paufregi.connectfeed.stravaAuthToken
 import paufregi.connectfeed.stravaDispatcher
 import paufregi.connectfeed.stravaPort
@@ -52,19 +55,11 @@ class AppActivityTest {
     @get:Rule(order = 0)
     val hiltRule = HiltAndroidRule(this)
 
+    @Rule @JvmField val garminAuthServer = MockServer.createSecure(garminAuthPort, garminAuthDispatcher)
+    @Rule @JvmField val garminSSOServer = MockServer.createSecure(garminSSOPort, garminSSODispatcher)
     @Rule @JvmField val connectServer = MockServer.createSecure(connectPort, connectDispatcher)
-
-    @Rule @JvmField val garminAuthServer = MockServer.createSecure(
-        garminAuthPort,
-        garminAuthDispatcher
-    )
-
-    @Rule @JvmField val garminSSOServer = MockServer.createSecure(
-        garminSSOPort,
-        garminSSODispatcher
-    )
-
     @Rule @JvmField val stravaServer = MockServer.createSecure(stravaPort, stravaDispatcher)
+    @Rule @JvmField val githubServer = MockServer.createSecure(githubPort, githubDispatcher)
 
     @Inject
     lateinit var authStore: AuthStore
@@ -76,12 +71,6 @@ class AppActivityTest {
         authStore.saveUser(user)
         authStore.saveGarminToken(authToken)
         if (withStrava) authStore.saveStravaToken(stravaAuthToken)
-    }
-
-    private fun AndroidComposeUiTest<AppActivity>.waitForActivities() {
-        waitUntil(conditionDescription = "activities list") {
-            onNodeWithTag("activity_list").isDisplayed()
-        }
     }
 
     private fun AndroidComposeUiTest<AppActivity>.waitForScreen(tag: String) {
@@ -114,9 +103,11 @@ class AppActivityTest {
 
     @Test
     fun `Sign in`() = runAndroidComposeUiTest<AppActivity> {
-        waitForScreen("login_form")
-        onNodeWithTag("username").performTextInput("user")
-        onNodeWithTag("password").performTextInput("pass")
+        waitUntil(conditionDescription = "login screen") {
+            onNodeWithText("Username").isDisplayed()
+        }
+        onNodeWithText("Username").performTextInput("user")
+        onNodeWithText("Password").performTextInput("pass")
         onNodeWithText("Sign in").performClick()
 
         waitUntil(conditionDescription = "Garmin welcome screen") {
@@ -131,7 +122,7 @@ class AppActivityTest {
     @Test
     fun `Sign out`() = runAndroidComposeUiTest<AppActivity> {
         authenticate()
-        waitForActivities()
+        waitForScreen("activity_list")
         openDestination("Settings")
 
         onNodeWithText("Sign out").performClick()
@@ -147,7 +138,7 @@ class AppActivityTest {
     @Test
     fun `Connect Strava`() = runAndroidComposeUiTest<AppActivity> {
         authenticate()
-        waitForActivities()
+        waitForScreen("activity_list")
         openDestination("Settings")
 
         onNodeWithText("Connect").performClick()
@@ -159,7 +150,7 @@ class AppActivityTest {
     @Test
     fun `Disconnect Strava`() = runAndroidComposeUiTest<AppActivity> {
         authenticate(withStrava = true)
-        waitForActivities()
+        waitForScreen("activity_list")
         openDestination("Settings")
 
         onNodeWithText("Remove").performClick()
@@ -175,7 +166,7 @@ class AppActivityTest {
     @Test
     fun `Refresh user`() = runAndroidComposeUiTest<AppActivity> {
         authenticate()
-        waitForActivities()
+        waitForScreen("activity_list")
         openDestination("Settings")
 
         onNodeWithText("Refresh").performClick()
@@ -187,7 +178,7 @@ class AppActivityTest {
     @Test
     fun `Manage profiles`() = runAndroidComposeUiTest<AppActivity> {
         authenticate()
-        waitForActivities()
+        waitForScreen("activity_list")
         openDestination("Profiles")
 
         onNodeWithTag("create_profile").performClick()
@@ -200,17 +191,23 @@ class AppActivityTest {
         waitUntil(conditionDescription = "profile saved") {
             onNodeWithText("Profile saved").isDisplayed()
         }
+        onNodeWithContentDescription("Dismiss").performClick()
         val profileId = database.garminDao().getAllProfiles(user.id).first().single().id
 
         onNodeWithText("Profile 1").performClick()
         onNodeWithText("Name").performTextClearance()
         onNodeWithText("Name").performTextInput("Updated profile")
         onNodeWithText("Save").performClick()
-        waitUntil(conditionDescription = "updated profile") {
-            onNodeWithText("Updated profile").isDisplayed()
+        waitUntil(conditionDescription = "updated profile in list") {
+            onNodeWithTag("delete_profile_$profileId", useUnmergedTree = true).isDisplayed()
         }
+        onNodeWithText("Updated profile").assertIsDisplayed()
+        waitUntil(conditionDescription = "updated profile saved") {
+            onNodeWithText("Profile saved").isDisplayed()
+        }
+        onNodeWithContentDescription("Dismiss").performClick()
 
-        onNodeWithTag("delete_profile_$profileId").performClick()
+        onNodeWithTag("delete_profile_$profileId", useUnmergedTree = true).performClick()
         waitUntil(conditionDescription = "profile deleted") {
             onNodeWithText("Profile deleted").isDisplayed()
         }
@@ -222,7 +219,7 @@ class AppActivityTest {
     @Test
     fun `Manage gears`() = runAndroidComposeUiTest<AppActivity> {
         authenticate()
-        waitForActivities()
+        waitForScreen("activity_list")
         openDestination("Gears")
 
         onNodeWithTag("sync_gears").performClick()
@@ -244,7 +241,7 @@ class AppActivityTest {
                 eventType = EventType.Race,
             )
         )
-        waitForActivities()
+        waitForScreen("activity_list")
 
         openActivity()
         onNodeWithText("Profile 1").performClick()
@@ -265,7 +262,7 @@ class AppActivityTest {
                 eventType = EventType.Race,
             )
         )
-        waitForActivities()
+        waitForScreen("activity_list")
 
         openActivity()
         onNodeWithText("Profile 1").performClick()
@@ -280,10 +277,12 @@ class AppActivityTest {
     @Test
     fun `Manual edit activity without Strava`() = runAndroidComposeUiTest<AppActivity> {
         authenticate()
-        waitForActivities()
+        waitForScreen("activity_list")
 
         openActivity()
-        onNodeWithText("Edit").performClick()
+        waitForScreen("profile_list_content")
+        onNodeWithTag("action").performClick()
+        waitForScreen("edit_form")
         onNodeWithText("Name").performTextClearance()
         onNodeWithText("Name").performTextInput("Updated activity")
         onNodeWithText("Save").performClick()
@@ -295,10 +294,12 @@ class AppActivityTest {
     @Test
     fun `Manual edit activity with Strava`() = runAndroidComposeUiTest<AppActivity> {
         authenticate(withStrava = true)
-        waitForActivities()
+        waitForScreen("activity_list")
 
         openActivity()
-        onNodeWithText("Edit").performClick()
+        waitForScreen("profile_list_content")
+        onNodeWithTag("action").performClick()
+        waitForScreen("edit_form")
         onNodeWithText("Name").performTextClearance()
         onNodeWithText("Name").performTextInput("Updated activity")
         onNodeWithText("Description").performScrollTo()
