@@ -7,10 +7,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import paufregi.connectfeed.core.models.Activity
-import paufregi.connectfeed.presentation.ui.icons.garmin.Connect
+import paufregi.connectfeed.presentation.ui.icons.Connect
+import paufregi.connectfeed.presentation.ui.icons.Strava
 import paufregi.connectfeed.presentation.ui.icons.garmin.Logo
 import paufregi.connectfeed.presentation.ui.icons.strava.Logo
-import paufregi.connectfeed.presentation.ui.icons.strava.Strava
 import paufregi.connectfeed.presentation.ui.utils.launchGarmin
 import paufregi.connectfeed.presentation.ui.utils.launchStrava
 

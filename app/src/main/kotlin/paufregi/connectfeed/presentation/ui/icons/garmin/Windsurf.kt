@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
+import paufregi.connectfeed.presentation.ui.icons.ConnectIcons
 
 val ConnectIcons.Windsurf: ImageVector
     get() = image ?: ImageVector.Builder(

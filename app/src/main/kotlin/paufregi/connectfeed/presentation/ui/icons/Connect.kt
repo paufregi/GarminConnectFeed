@@ -1,4 +1,4 @@
-package paufregi.connectfeed.presentation.ui.icons.garmin
+package paufregi.connectfeed.presentation.ui.icons
 
 import androidx.compose.material.icons.Icons
 

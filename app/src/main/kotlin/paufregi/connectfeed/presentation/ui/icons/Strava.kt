@@ -1,4 +1,4 @@
-package paufregi.connectfeed.presentation.ui.icons.strava
+package paufregi.connectfeed.presentation.ui.icons
 
 import androidx.compose.material.icons.Icons
 
