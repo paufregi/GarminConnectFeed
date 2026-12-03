@@ -37,7 +37,7 @@ fun ProfileCard(
     profile: Profile,
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
-    onDelete: () -> Unit,
+    onDelete: (() -> Unit)? = null,
     deleteIcon: ImageVector = Icons.Default.Delete
 ) {
     @Composable
@@ -107,13 +107,15 @@ fun ProfileCard(
                     )
                 }
             }
-            Spacer(modifier = Modifier.weight(1f))
-            Button(
-                icon = deleteIcon,
-                onClick = onDelete,
-                tint = MaterialTheme.colorScheme.error,
-                modifier = Modifier.size(20.dp).testTag("delete_profile_${profile.id}")
-            )
+            if (onDelete != null) {
+                Spacer(modifier = Modifier.weight(1f))
+                Button(
+                    icon = deleteIcon,
+                    onClick = onDelete,
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(20.dp).testTag("delete_profile_${profile.id}")
+                )
+            }
         }
     }
 }
