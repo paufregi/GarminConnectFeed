@@ -22,8 +22,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import paufregi.connectfeed.core.models.Gear
 import paufregi.connectfeed.core.utils.Formatter
+import paufregi.connectfeed.presentation.ui.icons.Strava
 import paufregi.connectfeed.presentation.ui.icons.strava.Logo
-import paufregi.connectfeed.presentation.ui.icons.strava.Strava
 import paufregi.connectfeed.presentation.ui.utils.iconFor
 
 @Composable

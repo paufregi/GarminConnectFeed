@@ -19,10 +19,11 @@ import paufregi.connectfeed.core.models.Gear
 import paufregi.connectfeed.core.models.GearType
 import paufregi.connectfeed.data.api.strava.Strava
 import paufregi.connectfeed.data.api.strava.models.ActivityDto
+import paufregi.connectfeed.data.api.strava.models.SportType
 import paufregi.connectfeed.data.api.strava.models.UpdateActivityDto
 import paufregi.connectfeed.data.api.strava.models.UpdateAthleteDto
-import paufregi.connectfeed.data.repository.converters.toCore
 import retrofit2.Response
+import java.time.LocalDateTime
 
 class StravaRepositoryTest {
 
@@ -67,25 +68,23 @@ class StravaRepositoryTest {
                 id = 1,
                 name = "activity_1",
                 distance = 10234.00,
-                sportType = "Run",
-                startDate = "2018-05-02T12:15:09Z"
+                sportType = SportType.Run,
+                startDate = LocalDateTime.of(2018, 5, 2, 12, 15, 9)
             ),
             ActivityDto(
                 id = 2,
                 name = "activity_2",
                 distance = 17759.00,
-                sportType = "Ride",
-                startDate = "2018-04-30T12:35:51Z"
+                sportType = SportType.Ride,
+                startDate = LocalDateTime.of(2018, 4, 30, 12, 35, 51)
             )
         )
         coEvery { strava.getActivities(perPage = any()) } returns Response.success(activities)
 
-        val expected = activities.map { it.toCore() }
-
         val res = repo.getActivities(limit = 5)
 
         assertThat(res.isSuccess).isTrue()
-        assertThat(res.getOrNull()).isEqualTo(expected)
+        assertThat(res.getOrNull()).isEqualTo(activities)
         coVerify { strava.getActivities(perPage = 5) }
     }
 
@@ -96,7 +95,7 @@ class StravaRepositoryTest {
         val res = repo.getActivities(limit = 5)
 
         assertThat(res.isSuccess).isTrue()
-        assertThat(res.getOrNull()).isEqualTo(emptyList<Activity>())
+        assertThat(res.getOrNull()).isEmpty()
         coVerify { strava.getActivities(perPage = 5) }
     }
 
@@ -142,7 +141,9 @@ class StravaRepositoryTest {
             id = 1,
             name = "activity",
             distance = 17803.00,
-            type = ActivityType.Cycling
+            type = ActivityType.Cycling,
+            date = LocalDateTime.of(2022, 5, 2, 12, 15, 9),
+            stravaId = 10
         )
         val gear = Gear(
             id = "gear-id",
@@ -170,7 +171,7 @@ class StravaRepositoryTest {
         )
 
         assertThat(res.isSuccess).isTrue()
-        coVerify { strava.updateActivity(activity.id, expectedRequest) }
+        coVerify { strava.updateActivity(activity.stravaId!!, expectedRequest) }
     }
 
     @Test
@@ -181,7 +182,9 @@ class StravaRepositoryTest {
             id = 1,
             name = "activity",
             distance = 17803.00,
-            type = ActivityType.Cycling
+            type = ActivityType.Cycling,
+            date = LocalDateTime.of(2022, 5, 2, 12, 15, 9),
+            stravaId = 10
         )
         val name = "newName"
         val description = "newDescription"
@@ -203,7 +206,7 @@ class StravaRepositoryTest {
         )
 
         assertThat(res.isSuccess).isTrue()
-        coVerify { strava.updateActivity(activity.id, expectedRequest) }
+        coVerify { strava.updateActivity(activity.stravaId!!, expectedRequest) }
     }
 
     @Test
@@ -214,7 +217,9 @@ class StravaRepositoryTest {
             id = 1,
             name = "activity",
             distance = 17803.00,
-            type = ActivityType.Cycling
+            type = ActivityType.Cycling,
+            date = LocalDateTime.of(2022, 5, 2, 12, 15, 9),
+            stravaId = 10
         )
         val name = "newName"
         val description = "newDescription"
@@ -236,6 +241,38 @@ class StravaRepositoryTest {
         )
 
         assertThat(res.isSuccess).isFalse()
-        coVerify { strava.updateActivity(activity.id, expectedRequest) }
+        coVerify { strava.updateActivity(activity.stravaId!!, expectedRequest) }
+    }
+
+    @Test
+    fun `Update strava activity - no strava activity`() = runTest {
+        coEvery { strava.updateActivity(any(), any()) } returns Response.success(Unit)
+
+        val activity = Activity(
+            id = 1,
+            name = "activity",
+            distance = 17803.00,
+            type = ActivityType.Cycling,
+            date = LocalDateTime.of(2022, 5, 2, 12, 15, 9),
+        )
+        val gear = Gear(
+            id = "gear-id",
+            stravaId = "strava-gear-id",
+            name = "activity",
+            type = GearType.Bike,
+        )
+        val name = "newName"
+        val description = "newDescription"
+        val commute = true
+
+        val res = repo.updateActivity(
+            activity = activity,
+            name = name,
+            description = description,
+            commute = commute,
+            gear = gear
+        )
+
+        assertThat(res.isSuccess).isFalse()
     }
 }

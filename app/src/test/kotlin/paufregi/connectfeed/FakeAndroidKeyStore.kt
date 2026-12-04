@@ -18,13 +18,6 @@ import javax.crypto.KeyGeneratorSpi
 import javax.crypto.SecretKey
 import javax.crypto.spec.SecretKeySpec
 
-/**
- * Robolectric does not ship the `AndroidKeyStore` security provider, which
- * [paufregi.connectfeed.data.utils.Crypto] depends on. This registers an in-memory
- * replacement so that encrypted DataStores can be exercised in JVM unit tests.
- *
- * Call [install] before `Crypto` is first touched (e.g. in a `@Before`).
- */
 object FakeAndroidKeyStore {
 
     private const val NAME = "AndroidKeyStore"
@@ -85,7 +78,6 @@ class FakeAesKeyGenerator : KeyGeneratorSpi() {
 
     override fun engineInit(params: AlgorithmParameterSpec, random: SecureRandom?) {
         random?.let { this.random = it }
-        // Resolve reflectively so this works regardless of which classloader loaded KeyGenParameterSpec
         alias = runCatching {
             params.javaClass.getMethod("getKeystoreAlias").invoke(params) as String
         }.getOrDefault("default")

@@ -12,6 +12,7 @@ import paufregi.connectfeed.core.utils.andThen
 import paufregi.connectfeed.core.utils.mapList
 import paufregi.connectfeed.core.utils.toResult
 import paufregi.connectfeed.data.api.garmin.GarminConnect
+import paufregi.connectfeed.data.api.garmin.models.ActivityDto
 import paufregi.connectfeed.data.api.garmin.models.GearDto
 import paufregi.connectfeed.data.api.garmin.models.MetadataDto
 import paufregi.connectfeed.data.api.garmin.models.SummaryDto
@@ -21,22 +22,26 @@ import paufregi.connectfeed.data.utils.Cache
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
-import paufregi.connectfeed.data.api.garmin.models.EventTypeDto as DataEventType
 
 @Singleton
 class GarminRepository @Inject constructor(private val garminConnect: GarminConnect) {
 
     private val courseCache: Cache<Result<List<Course>>> = Cache()
 
+    @Volatile
+    private var cacheActivities: Map<Long, ActivityDto> = emptyMap()
+
     suspend fun getUser(): Result<User> =
         garminConnect.getUserProfile()
             .toResult()
             .map { it.toCore() }
 
-    suspend fun getActivities(limit: Int, force: Boolean = false): Result<List<Activity>> =
+    suspend fun getActivities(limit: Int): Result<List<ActivityDto>> =
         garminConnect.getActivities(limit)
             .toResult(emptyList())
-            .mapList { it.toCore() }
+            .onSuccess { cacheActivities = it.associateBy { activity -> activity.id } }
+
+    fun getActivity(id: Long) = cacheActivities[id]
 
     suspend fun getCourses(force: Boolean = false): Result<List<Course>> =
         courseCache.get(force) {
@@ -69,7 +74,7 @@ class GarminRepository @Inject constructor(private val garminConnect: GarminConn
             id = activity.id,
             name = name,
             description = description,
-            eventType = DataEventType(eventType?.id, eventType?.key),
+            eventType = eventType,
             metadata = MetadataDto(course?.id),
             summary = SummaryDto(water, feel, effort)
         )

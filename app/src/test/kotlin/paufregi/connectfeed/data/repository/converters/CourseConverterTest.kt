@@ -15,7 +15,7 @@ class CourseConverterTest {
             id = 1,
             name = "course",
             distance = 1234.5,
-            type = ActivityTypeDto(id = 1, key = "running"),
+            type = ActivityTypeDto(id = 1, key = "running", type = ActivityType.Running),
         )
 
         val course = Course(

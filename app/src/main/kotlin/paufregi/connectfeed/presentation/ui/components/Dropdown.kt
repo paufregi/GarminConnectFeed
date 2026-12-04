@@ -31,8 +31,8 @@ import paufregi.connectfeed.core.models.EventType
 import paufregi.connectfeed.core.models.Gear
 import paufregi.connectfeed.core.models.Profile
 import paufregi.connectfeed.core.utils.Formatter
+import paufregi.connectfeed.presentation.ui.icons.Strava
 import paufregi.connectfeed.presentation.ui.icons.strava.Logo
-import paufregi.connectfeed.presentation.ui.icons.strava.Strava
 import paufregi.connectfeed.presentation.ui.utils.iconFor
 
 data class DropdownItem(
@@ -63,6 +63,7 @@ fun ActivityType.toDropdownItem(onClick: () -> Unit) = DropdownItem(
 @ExperimentalMaterial3Api
 fun EventType.toDropdownItem(onClick: () -> Unit) = DropdownItem(
     text = name,
+    icon = iconFor(this),
     onClick = onClick
 )
 

@@ -17,12 +17,14 @@ import paufregi.connectfeed.MockServer
 import paufregi.connectfeed.data.api.strava.interceptors.AuthInterceptor
 import paufregi.connectfeed.data.api.strava.models.ActivityDto
 import paufregi.connectfeed.data.api.strava.models.AthleteDto
+import paufregi.connectfeed.data.api.strava.models.SportType
 import paufregi.connectfeed.data.api.strava.models.SummaryGearDto
 import paufregi.connectfeed.data.api.strava.models.UpdateActivityDto
 import paufregi.connectfeed.data.api.strava.models.UpdateAthleteDto
 import paufregi.connectfeed.stravaActivitiesJson
 import paufregi.connectfeed.stravaAthlete
 import paufregi.connectfeed.stravaDetailedAthlete
+import java.time.LocalDateTime
 
 class StravaTest {
 
@@ -116,15 +118,15 @@ class StravaTest {
                 id = 1,
                 name = "Happy Friday",
                 distance = 7803.6,
-                sportType = "Run",
-                startDate = "2018-05-02T12:15:09Z"
+                sportType = SportType.Run,
+                startDate = LocalDateTime.of(2018, 5, 2, 5, 15, 9)
             ),
             ActivityDto(
                 id = 2,
                 name = "Bondcliff",
                 distance = 23676.5,
-                sportType = "Ride",
-                startDate = "2024-10-24T07:15:30Z"
+                sportType = SportType.Ride,
+                startDate = LocalDateTime.of(2024, 10, 24, 20, 15, 30)
             )
         )
 
