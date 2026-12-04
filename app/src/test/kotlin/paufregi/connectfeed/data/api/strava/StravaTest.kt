@@ -119,14 +119,14 @@ class StravaTest {
                 name = "Happy Friday",
                 distance = 7803.6,
                 sportType = SportType.Run,
-                startDate = LocalDateTime.of(2018, 5, 2, 12, 15, 9)
+                startDate = LocalDateTime.of(2018, 5, 2, 5, 15, 9)
             ),
             ActivityDto(
                 id = 2,
                 name = "Bondcliff",
                 distance = 23676.5,
                 sportType = SportType.Ride,
-                startDate = LocalDateTime.of(2024, 10, 24, 7, 15, 30)
+                startDate = LocalDateTime.of(2024, 10, 24, 20, 15, 30)
             )
         )
 
