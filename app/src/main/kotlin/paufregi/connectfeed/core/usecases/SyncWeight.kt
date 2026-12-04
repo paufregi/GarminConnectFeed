@@ -44,7 +44,9 @@ class SyncWeight @Inject constructor(
 
         val stravaDeferred = async {
             if (isStravaConnected().firstOrNull() == true) {
-                weights.find { it.timestamp.sameDay(today) }
+                weights
+                    .filter { it.timestamp.sameDay(today) }
+                    .maxByOrNull { it.timestamp }
                     ?.let { stravaRepo.updateAthlete(it.weight) }
                     ?: Result.success(Unit)
             } else Result.success(Unit)
