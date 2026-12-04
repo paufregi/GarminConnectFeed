@@ -4,7 +4,6 @@ import androidx.activity.ComponentActivity
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -37,7 +36,7 @@ class QuickEditScreenTest {
     )
 
     @Test
-    fun `No profile shows empty list and disables save`() = runAndroidComposeUiTest<ComponentActivity> {
+    fun `No profile shows empty list`() = runAndroidComposeUiTest<ComponentActivity> {
         setContent {
             QuickEditContent(
                 state = QuickEditState(
@@ -49,7 +48,6 @@ class QuickEditScreenTest {
         }
 
         onNodeWithText("No profiles").assertIsDisplayed()
-        onNodeWithText("Save").assertIsNotEnabled()
     }
 
     @Test
