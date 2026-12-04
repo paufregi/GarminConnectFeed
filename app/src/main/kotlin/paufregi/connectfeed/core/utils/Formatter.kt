@@ -42,23 +42,26 @@ object Formatter {
         description: String?,
         trainingEffect: String?,
         workout: String?,
-    ): String =
-        buildList {
-            description?.let {
-                add(it)
-                if (workout != null || trainingEffect != null) add("")
-            }
-
-            workout?.let { add("Workout: ${it.lowercase().vo2max()}") }
-            trainingEffect?.let {
-                val label = when (it) {
-                    "SPEED" -> "sprint"
-                    "ANAEROBIC_CAPACITY" -> "anaerobic capacity"
-                    "LACTATE_THRESHOLD" -> "threshold"
-                    "AEROBIC_BASE" -> "base"
-                    else -> it
+    ): String? =
+        if (description == null && workout == null && trainingEffect == null)
+            null
+        else
+            buildList {
+                description?.let {
+                    add(it)
+                    if (workout != null || trainingEffect != null) add("")
                 }
-                add("Benefit: ${label.lowercase().vo2max()}")
-            }
-        }.joinToString("\n")
+
+                workout?.let { add("Workout: ${it.lowercase().vo2max()}") }
+                trainingEffect?.let {
+                    val label = when (it) {
+                        "SPEED" -> "sprint"
+                        "ANAEROBIC_CAPACITY" -> "anaerobic capacity"
+                        "LACTATE_THRESHOLD" -> "threshold"
+                        "AEROBIC_BASE" -> "base"
+                        else -> it
+                    }
+                    add("Benefit: ${label.lowercase().vo2max()}")
+                }
+            }.joinToString("\n")
 }

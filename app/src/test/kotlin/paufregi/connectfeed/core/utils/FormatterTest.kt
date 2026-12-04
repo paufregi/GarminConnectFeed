@@ -167,6 +167,6 @@ class FormatterTest {
             workout = null,
         )
 
-        assertThat(result).isEqualTo("")
+        assertThat(result).isNull()
     }
 }
