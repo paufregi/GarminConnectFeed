@@ -7,22 +7,21 @@ import javax.inject.Inject
 class GetActivity @Inject constructor(
     private val garminRepo: GarminRepository,
 ) {
-    operator fun invoke(garminId: Long, stravaId: Long?): Result<Activity> {
-        val activity = garminRepo.getActivity(garminId)
-            ?: return Result.failure(Exception("Activity not found"))
-
-        return Result.success(
-            Activity(
-                id = activity.id,
-                name = activity.name,
-                type = activity.type.type,
-                eventType = activity.eventType,
-                distance = activity.distance.takeIf { it > 0 },
-                trainingEffect = activity.trainingEffectLabel,
-                date = activity.startTime,
-                workoutId = activity.workoutId,
-                stravaId = stravaId,
-            )
-        )
-    }
+    suspend operator fun invoke(garminId: Long, stravaId: Long?): Result<Activity> =
+        garminRepo.getActivity(garminId)
+            .map { dto ->
+                Activity(
+                    id = dto.id,
+                    name = dto.name,
+                    type = dto.type.type,
+                    eventType = dto.eventType,
+                    distance = dto.summary.distance?.takeIf { it > 0 },
+                    trainingEffect = dto.summary.trainingEffectLabel,
+                    date = dto.summary.startTime,
+                    workoutId = dto.metadata.workoutId,
+                    feel = dto.summary.feel?.takeIf { it > 0 },
+                    effort = dto.summary.effort?.takeIf { it > 0 },
+                    stravaId = stravaId,
+                )
+            }
 }
