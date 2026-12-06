@@ -18,6 +18,7 @@ import paufregi.connectfeed.core.models.EventType
 import paufregi.connectfeed.core.models.GearType
 import paufregi.connectfeed.core.models.User
 import paufregi.connectfeed.data.api.garmin.GarminConnect
+import paufregi.connectfeed.data.api.garmin.models.ActivityDto
 import paufregi.connectfeed.data.api.garmin.models.ActivityTypeDto
 import paufregi.connectfeed.data.api.garmin.models.CourseDto
 import paufregi.connectfeed.data.api.garmin.models.GearDto
@@ -140,65 +141,36 @@ class GarminRepositoryTest {
 
     @Test
     fun `Get activity`() = runTest {
-        val activities = listOf(
-            SummaryActivityDto(
-                id = 1,
-                name = "activity_1",
-                distance = 10234.00,
-                trainingEffectLabel = "recovery",
-                type = ActivityTypeDto(id = 1, key = "running", type = ActivityType.Running),
-                eventType = EventType.Training,
+        val activity = ActivityDto(
+            id = 1,
+            name = "Activity 1",
+            type = ActivityTypeDto(id = 10, key = "road_biking", type = ActivityType.RoadBiking),
+            eventType = EventType.Transportation,
+            summary = ActivityDto.SummaryDto(
                 startTime = LocalDateTime.of(2024, 10, 24, 20, 15),
-                workoutId = 1
+                distance = 17803.69921875,
+                trainingEffectLabel = "RECOVERY",
+                feel = 50f,
+                effort = 20f
             ),
-            SummaryActivityDto(
-                id = 2,
-                name = "activity_2",
-                distance = 17759.00,
-                trainingEffectLabel = "recovery",
-                type = ActivityTypeDto(id = 10, key = "road_biking", type = ActivityType.RoadBiking),
-                eventType = EventType.Training,
-                startTime = LocalDateTime.of(2024, 10, 24, 6, 52, 48),
-                workoutId = 2
-            )
+            metadata = ActivityDto.MetadataDto(workoutId = 1)
         )
-        coEvery { connect.getActivities(any()) } returns Response.success(activities)
-
-        repo.getActivities(limit = 5)
-        val res = repo.getActivity(2)
-
-        assertThat(res).isEqualTo(activities[1])
-        coVerify { connect.getActivities(5) }
-    }
-
-    @Test
-    fun `Get activity - not cached`() = runTest {
+        coEvery { connect.getActivity(any()) } returns Response.success(activity)
         val res = repo.getActivity(1)
 
-        assertThat(res).isNull()
+        assertThat(res.isSuccess).isTrue()
+        assertThat(res.getOrNull()).isEqualTo(activity)
+        coVerify { connect.getActivity(1) }
     }
 
     @Test
-    fun `Get activity - unknown id`() = runTest {
-        val activities = listOf(
-            SummaryActivityDto(
-                id = 1,
-                name = "activity_1",
-                distance = 10234.00,
-                trainingEffectLabel = "recovery",
-                type = ActivityTypeDto(id = 1, key = "running", type = ActivityType.Running),
-                eventType = EventType.Training,
-                startTime = LocalDateTime.of(2024, 10, 24, 20, 15),
-                workoutId = 1
-            )
-        )
-        coEvery { connect.getActivities(any()) } returns Response.success(activities)
+    fun `Get activity - failure`() = runTest {
+        coEvery { connect.getActivity(any()) } returns Response.error(400, "error".toResponseBody("text/plain; charset=UTF-8".toMediaType()))
 
-        repo.getActivities(limit = 5)
-        val res = repo.getActivity(2)
+        val res = repo.getActivity(1)
 
-        assertThat(res).isNull()
-        coVerify { connect.getActivities(5) }
+        assertThat(res.isSuccess).isFalse()
+        coVerify { connect.getActivity(1) }
     }
 
     @Test
