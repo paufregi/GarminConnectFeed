@@ -29,13 +29,13 @@ data class ActivityDto(
         @Serializable(with = LocalDateTimeSerializer::class)
         val startTime: LocalDateTime,
         @SerialName("distance")
-        val distance: Double,
+        val distance: Double?,
         @SerialName("trainingEffectLabel")
         val trainingEffectLabel: String,
         @SerialName("directWorkoutFeel")
-        val feel: Float,
+        val feel: Float?,
         @SerialName("directWorkoutRpe")
-        val effort: Float
+        val effort: Float?
     )
 
     @Serializable
