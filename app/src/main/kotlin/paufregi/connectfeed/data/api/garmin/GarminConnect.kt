@@ -8,6 +8,7 @@ import paufregi.connectfeed.data.api.garmin.interceptors.AuthInterceptor
 import paufregi.connectfeed.data.api.garmin.models.ActivityDto
 import paufregi.connectfeed.data.api.garmin.models.CourseDto
 import paufregi.connectfeed.data.api.garmin.models.GearDto
+import paufregi.connectfeed.data.api.garmin.models.SummaryActivityDto
 import paufregi.connectfeed.data.api.garmin.models.UpdateActivityDto
 import paufregi.connectfeed.data.api.garmin.models.UserProfileDto
 import paufregi.connectfeed.data.api.garmin.models.WorkoutDto
@@ -29,11 +30,16 @@ interface GarminConnect {
     @POST("/upload-service/upload")
     suspend fun uploadFile(@Part file: MultipartBody.Part): Response<Unit>
 
+    @GET("/activitylist-service/activity/{id}")
+    suspend fun getActivity(
+        @Path("id") id: Long
+    ): Response<ActivityDto>
+
     @GET("/activitylist-service/activities/search/activities")
     suspend fun getActivities(
         @Query("limit") limit: Int,
         @Query("start") start: Int = 0,
-    ): Response<List<ActivityDto>>
+    ): Response<List<SummaryActivityDto>>
 
     @GET("/course-service/course")
     suspend fun getCourses(): Response<List<CourseDto>>

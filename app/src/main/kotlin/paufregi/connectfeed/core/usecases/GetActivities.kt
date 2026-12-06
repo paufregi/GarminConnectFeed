@@ -30,7 +30,7 @@ class GetActivities @Inject constructor(
 
         garminResult.mapList { garminActivity ->
             val matchedStravaId = stravaActivities.find {
-                Duration.between(it.startDate, garminActivity.beginTimestamp).abs() <= Duration.ofMinutes(1) &&
+                Duration.between(it.startDate, garminActivity.startTime).abs() <= Duration.ofMinutes(1) &&
                         it.sportType.type.compatible(garminActivity.type.type)
             }?.id
 
@@ -41,7 +41,7 @@ class GetActivities @Inject constructor(
                 eventType = garminActivity.eventType,
                 distance = garminActivity.distance.takeIf { it > 0 },
                 trainingEffect = garminActivity.trainingEffectLabel,
-                date = garminActivity.beginTimestamp,
+                date = garminActivity.startTime,
                 workoutId = garminActivity.workoutId,
                 stravaId = matchedStravaId,
             )

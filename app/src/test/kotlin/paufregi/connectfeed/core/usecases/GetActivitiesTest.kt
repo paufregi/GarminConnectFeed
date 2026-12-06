@@ -22,7 +22,7 @@ import paufregi.connectfeed.data.api.strava.models.SportType
 import paufregi.connectfeed.data.repository.GarminRepository
 import paufregi.connectfeed.data.repository.StravaRepository
 import java.time.LocalDateTime
-import paufregi.connectfeed.data.api.garmin.models.ActivityDto as GarminActivityDto
+import paufregi.connectfeed.data.api.garmin.models.SummaryActivityDto as GarminActivityDto
 import paufregi.connectfeed.data.api.strava.models.ActivityDto as StravaActivityDto
 
 class GetActivitiesTest{
@@ -39,7 +39,7 @@ class GetActivitiesTest{
             eventType = EventType.Training,
             distance = 10_234.0,
             trainingEffectLabel = "Base",
-            beginTimestamp = LocalDateTime.of(2024, 6, 1, 8, 0, 0),
+            startTime = LocalDateTime.of(2024, 6, 1, 8, 0, 0),
             workoutId = 101,
         ),
         GarminActivityDto(
@@ -49,7 +49,7 @@ class GetActivitiesTest{
             eventType = EventType.Recreation,
             distance = 24_120.0,
             trainingEffectLabel = null,
-            beginTimestamp = LocalDateTime.of(2024, 6, 1, 18, 30, 0),
+            startTime = LocalDateTime.of(2024, 6, 1, 18, 30, 0),
             workoutId = null,
         ),
     )

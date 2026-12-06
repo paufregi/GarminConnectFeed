@@ -19,7 +19,7 @@ class GetActivity @Inject constructor(
                 eventType = activity.eventType,
                 distance = activity.distance.takeIf { it > 0 },
                 trainingEffect = activity.trainingEffectLabel,
-                date = activity.beginTimestamp,
+                date = activity.startTime,
                 workoutId = activity.workoutId,
                 stravaId = stravaId,
             )

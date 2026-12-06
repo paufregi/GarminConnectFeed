@@ -13,8 +13,8 @@ import org.junit.Test
 import paufregi.connectfeed.core.models.Activity
 import paufregi.connectfeed.core.models.ActivityType
 import paufregi.connectfeed.core.models.EventType
-import paufregi.connectfeed.data.api.garmin.models.ActivityDto
 import paufregi.connectfeed.data.api.garmin.models.ActivityTypeDto
+import paufregi.connectfeed.data.api.garmin.models.SummaryActivityDto
 import paufregi.connectfeed.data.repository.GarminRepository
 import java.time.LocalDateTime
 
@@ -37,14 +37,14 @@ class GetActivityTest {
     @Test
     fun `Get activity`() = runTest {
         val date = LocalDateTime.of(2025, 1, 2, 3, 4)
-        val garminActivity = ActivityDto(
+        val garminActivity = SummaryActivityDto(
             id = 1,
             name = "Morning run",
             type = ActivityTypeDto(id = 1, key = "running", type = ActivityType.Running),
             eventType = EventType.Training,
             distance = 1234.5,
             trainingEffectLabel = "Base",
-            beginTimestamp = date,
+            startTime = date,
             workoutId = 42,
         )
         val expected = Activity(

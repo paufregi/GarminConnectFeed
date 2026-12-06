@@ -18,12 +18,10 @@ import paufregi.connectfeed.core.models.EventType
 import paufregi.connectfeed.core.models.GearType
 import paufregi.connectfeed.core.models.User
 import paufregi.connectfeed.data.api.garmin.GarminConnect
-import paufregi.connectfeed.data.api.garmin.models.ActivityDto
 import paufregi.connectfeed.data.api.garmin.models.ActivityTypeDto
 import paufregi.connectfeed.data.api.garmin.models.CourseDto
 import paufregi.connectfeed.data.api.garmin.models.GearDto
-import paufregi.connectfeed.data.api.garmin.models.MetadataDto
-import paufregi.connectfeed.data.api.garmin.models.SummaryDto
+import paufregi.connectfeed.data.api.garmin.models.SummaryActivityDto
 import paufregi.connectfeed.data.api.garmin.models.UpdateActivityDto
 import paufregi.connectfeed.data.api.garmin.models.UserProfileDto
 import paufregi.connectfeed.data.api.garmin.models.WorkoutDto
@@ -78,24 +76,24 @@ class GarminRepositoryTest {
     @Test
     fun `Get activities`() = runTest {
         val activities = listOf(
-            ActivityDto(
+            SummaryActivityDto(
                 id = 1,
                 name = "activity_1",
                 distance = 10234.00,
                 trainingEffectLabel = "recovery",
                 type = ActivityTypeDto(id = 1, key = "running", type = ActivityType.Running),
                 eventType = EventType.Training,
-                beginTimestamp = LocalDateTime.of(2024, 10, 24, 20, 15),
+                startTime = LocalDateTime.of(2024, 10, 24, 20, 15),
                 workoutId = 1
             ),
-            ActivityDto(
+            SummaryActivityDto(
                 id = 2,
                 name = "activity_2",
                 distance = 17759.00,
                 trainingEffectLabel = "recovery",
                 type = ActivityTypeDto(id = 10, key = "road_biking", type = ActivityType.RoadBiking),
                 eventType = EventType.Training,
-                beginTimestamp = LocalDateTime.of(2024, 10, 24, 6, 52, 48),
+                startTime = LocalDateTime.of(2024, 10, 24, 6, 52, 48),
                 workoutId = 2
             )
         )
@@ -143,24 +141,24 @@ class GarminRepositoryTest {
     @Test
     fun `Get activity`() = runTest {
         val activities = listOf(
-            ActivityDto(
+            SummaryActivityDto(
                 id = 1,
                 name = "activity_1",
                 distance = 10234.00,
                 trainingEffectLabel = "recovery",
                 type = ActivityTypeDto(id = 1, key = "running", type = ActivityType.Running),
                 eventType = EventType.Training,
-                beginTimestamp = LocalDateTime.of(2024, 10, 24, 20, 15),
+                startTime = LocalDateTime.of(2024, 10, 24, 20, 15),
                 workoutId = 1
             ),
-            ActivityDto(
+            SummaryActivityDto(
                 id = 2,
                 name = "activity_2",
                 distance = 17759.00,
                 trainingEffectLabel = "recovery",
                 type = ActivityTypeDto(id = 10, key = "road_biking", type = ActivityType.RoadBiking),
                 eventType = EventType.Training,
-                beginTimestamp = LocalDateTime.of(2024, 10, 24, 6, 52, 48),
+                startTime = LocalDateTime.of(2024, 10, 24, 6, 52, 48),
                 workoutId = 2
             )
         )
@@ -183,14 +181,14 @@ class GarminRepositoryTest {
     @Test
     fun `Get activity - unknown id`() = runTest {
         val activities = listOf(
-            ActivityDto(
+            SummaryActivityDto(
                 id = 1,
                 name = "activity_1",
                 distance = 10234.00,
                 trainingEffectLabel = "recovery",
                 type = ActivityTypeDto(id = 1, key = "running", type = ActivityType.Running),
                 eventType = EventType.Training,
-                beginTimestamp = LocalDateTime.of(2024, 10, 24, 20, 15),
+                startTime = LocalDateTime.of(2024, 10, 24, 20, 15),
                 workoutId = 1
             )
         )
@@ -376,8 +374,8 @@ class GarminRepositoryTest {
             name = "newName",
             description = "newDescription",
             eventType = EventType.Training,
-            metadata = MetadataDto(courseId = course.id),
-            summary = SummaryDto(water = 2, feel = 80f, effort = 50f),
+            metadata = UpdateActivityDto.MetadataDto(courseId = course.id),
+            summary = UpdateActivityDto.SummaryDto(water = 2, feel = 80f, effort = 50f),
         )
 
         val res = repo.updateActivity(
@@ -414,8 +412,8 @@ class GarminRepositoryTest {
             name = "newName",
             description = "newDescription",
             eventType = EventType.Training,
-            metadata = MetadataDto(courseId = 1),
-            summary = SummaryDto(water = 2, feel = 80f, effort = 50f)
+            metadata = UpdateActivityDto.MetadataDto(courseId = 1),
+            summary = UpdateActivityDto.SummaryDto(water = 2, feel = 80f, effort = 50f)
         )
 
         val res = repo.updateActivity(
@@ -455,8 +453,8 @@ class GarminRepositoryTest {
             name = name,
             description = description,
             eventType = EventType.Training,
-            metadata = MetadataDto(courseId = 1),
-            summary = SummaryDto(water = 2, feel = null, effort = null)
+            metadata = UpdateActivityDto.MetadataDto(courseId = 1),
+            summary = UpdateActivityDto.SummaryDto(water = 2, feel = null, effort = null)
         )
 
         val res = repo.updateActivity(
