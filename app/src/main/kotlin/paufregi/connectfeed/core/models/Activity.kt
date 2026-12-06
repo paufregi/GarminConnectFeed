@@ -11,6 +11,8 @@ data class Activity(
     val trainingEffect: String? = null,
     val date: LocalDateTime,
     val workoutId: Long? = null,
+    val feel: Float? = null,
+    val effort: Float? = null,
     val stravaId: Long? = null,
 ) {
     companion object{
