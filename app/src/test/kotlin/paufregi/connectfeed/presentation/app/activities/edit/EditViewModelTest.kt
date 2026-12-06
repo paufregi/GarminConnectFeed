@@ -141,15 +141,16 @@ class EditViewModelTest {
     @Test
     fun `Initial state - missing activity`() = runTest {
         coEvery { getActivity(activity.id, activity.stravaId) } returns Result.failure("not found")
+        coEvery { getCourses() } returns Result.success(listOf(course, bikeCourse))
 
         viewModel = createViewModel()
 
         viewModel.state.test {
             val state = awaitItem()
-            assertThat(state.status).isNull()
+            assertThat(state.status == null).isTrue()
             assertThat(state.notFound).isTrue()
             assertThat(state.activity).isEqualTo(Activity.EMPTY)
-            assertThat(state.courses).isEmpty()
+            assertThat(state.courses).containsExactly(course, bikeCourse)
             cancelAndIgnoreRemainingEvents()
         }
 
@@ -157,7 +158,7 @@ class EditViewModelTest {
         verify { getEventTypes() }
         verify { getGears() }
         verify { notification.show("Failed to load activity: not found") }
-        coVerify(exactly = 0) { getCourses() }
+        coVerify { getCourses() }
     }
 
     @Test
@@ -723,11 +724,16 @@ class EditViewModelTest {
     @Test
     fun `Save - missing activity`() = runTest {
         coEvery { getActivity(activity.id, activity.stravaId) } returns Result.failure("not found")
+        coEvery { getCourses() } returns Result.success(emptyList())
 
         viewModel = createViewModel()
 
         viewModel.state.test {
-            assertThat(awaitItem().notFound).isTrue()
+            var state = awaitItem()
+            while (!state.notFound || state.status != null) {
+                state = awaitItem()
+            }
+            assertThat(state.notFound).isTrue()
             viewModel.onAction(EditAction.Save)
 
             expectNoEvents()
@@ -738,7 +744,7 @@ class EditViewModelTest {
         verify { getEventTypes() }
         verify { getGears() }
         verify { notification.show("Failed to load activity: not found") }
-        coVerify(exactly = 0) { getCourses() }
+        coVerify { getCourses() }
         coVerify(exactly = 0) { updateActivity(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) }
     }
 }

@@ -50,17 +50,13 @@ class EditViewModel @AssistedInject constructor(
         .onStart { load() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000L), _state.value)
 
-    private fun load() = viewModelScope.launch {
-        _state.update { it.copy(status = Status.Loading) }
-
-        val activity = getActivity(id, stravaId)
-            .onFailure { notification.show("Failed to load activity: ${it.message}") }
-            .getOrNull()
-        if (activity == null) {
-            _state.update { it.copy(status = null, notFound = true) }
-            return@launch
-        }
-        _state.update { it.copy(activity = activity) }
+    private suspend fun load() {
+        getActivity(id, stravaId)
+            .onSuccess { activity -> _state.update { it.copy(activity = activity) } }
+            .onFailure { err ->
+                notification.show("Failed to load activity: ${err.message}")
+                _state.update { it.copy(notFound = true) }
+            }
 
         getCourses()
             .onSuccess { courses -> _state.update { it.copy(courses = courses) } }

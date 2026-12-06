@@ -59,7 +59,7 @@ class QuickEditViewModelTest {
 
     private fun createViewModel() =
         QuickEditViewModel(
-            getActivity, getProfiles, getGears, getWorkout, updateActivity,
+            getProfiles, getGears, getActivity, getWorkout, updateActivity,
             notification, activity.id, activity.stravaId
         )
 
