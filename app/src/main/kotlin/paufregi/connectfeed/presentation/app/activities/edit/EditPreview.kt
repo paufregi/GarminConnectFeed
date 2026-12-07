@@ -19,6 +19,10 @@ class EditPreview: PreviewParameterProvider<EditState> {
                 eventType = EventType.Uncategorized,
                 date = LocalDateTime.of(2026, 8, 4, 16, 30),
                 distance = 5010.0,
+                feel = 50f,
+                effort = 50f,
+                trainingEffect = "Base",
+                workoutId = 1,
             ),
         ),
         EditState(
@@ -33,6 +37,10 @@ class EditPreview: PreviewParameterProvider<EditState> {
                 eventType = EventType.Uncategorized,
                 date = LocalDateTime.of(2026, 8, 4, 16, 30),
                 distance = 15010.0,
+                feel = 50f,
+                effort = 50f,
+                trainingEffect = "Base",
+                workoutId = 1,
             )
         ),
         EditState(
@@ -45,6 +53,10 @@ class EditPreview: PreviewParameterProvider<EditState> {
                 eventType = EventType.Uncategorized,
                 date = LocalDateTime.of(2026, 8, 4, 16, 30),
                 distance = 5010.0,
+                feel = 50f,
+                effort = 50f,
+                trainingEffect = "Base",
+                workoutId = 1,
             ),
         ),
     )

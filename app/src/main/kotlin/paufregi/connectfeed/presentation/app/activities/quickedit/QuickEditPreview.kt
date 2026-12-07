@@ -35,6 +35,10 @@ class QuickEditPreview : PreviewParameterProvider<QuickEditState> {
                 eventType = EventType.Uncategorized,
                 date = LocalDateTime.of(2026, 8, 4, 16, 30),
                 distance = 5010.0,
+                trainingEffect = "Base",
+                feel = 50f,
+                effort = 50f,
+                workoutId = 1,
             ),
             profiles = listOf(
                 Profile(
@@ -56,6 +60,10 @@ class QuickEditPreview : PreviewParameterProvider<QuickEditState> {
                 eventType = EventType.Uncategorized,
                 date = LocalDateTime.of(2026, 8, 4, 16, 30),
                 distance = 15010.0,
+                feel = 50f,
+                effort = 50f,
+                trainingEffect = "Base",
+                workoutId = 1,
             ),
             water = 50,
             profile = Profile(
@@ -78,6 +86,10 @@ class QuickEditPreview : PreviewParameterProvider<QuickEditState> {
                 eventType = EventType.Uncategorized,
                 date = LocalDateTime.of(2026, 8, 4, 16, 30),
                 distance = 5010.0,
+                trainingEffect = "Base",
+                feel = 50f,
+                effort = 50f,
+                workoutId = 1,
             ),
             water = 50,
             profile = Profile(

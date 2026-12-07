@@ -20,6 +20,8 @@ class ActivitiesPreview : PreviewParameterProvider<ActivitiesState> {
                     eventType = EventType.Uncategorized,
                     date = LocalDateTime.of(2026, 8, 4, 16, 30),
                     distance = 15010.0,
+                    trainingEffect = "Base",
+                    workoutId = 1,
                 ),
                 Activity(
                     id = 2,
@@ -29,6 +31,8 @@ class ActivitiesPreview : PreviewParameterProvider<ActivitiesState> {
                     eventType = EventType.Uncategorized,
                     date = LocalDateTime.of(2026, 8, 4, 16, 30),
                     distance = 5010.0,
+                    trainingEffect = "Threshold",
+                    workoutId = 1,
                 )
             )
         )
