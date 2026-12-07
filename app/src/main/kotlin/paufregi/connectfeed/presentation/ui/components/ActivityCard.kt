@@ -97,66 +97,12 @@ fun ActivityCard(
                         modifier = Modifier.padding(1.dp)
                     ) {
                         Text(text = activity.name)
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            activity.effort?.let {
-                                Row(horizontalArrangement = Arrangement.spacedBy(1.dp)) {
-                                    Icon(
-                                        imageVector = Icons.Default.Whatshot,
-                                        contentDescription = "effort",
-                                        modifier = Modifier.size(14.dp),
-                                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
-                                    )
-                                    Text(
-                                        text = "${(it / 10).toInt()}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
-                                    )
-                                }
-                            }
-                            activity.feel?.let {
-                                Row(horizontalArrangement = Arrangement.spacedBy(1.dp)) {
-                                    Icon(
-                                        imageVector = feelIcon(it),
-                                        contentDescription = "feel",
-                                        modifier = Modifier.size(14.dp),
-                                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
-                                    )
-                                    Text(
-                                        text = feelLabel(it),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
-                                    )
-                                }
-                            }
-                            activity.trainingEffect?.let {
-                                Row(horizontalArrangement = Arrangement.spacedBy(1.dp)) {
-                                    Icon(
-                                        imageVector = Icons.Default.Insights,
-                                        contentDescription = "benefits",
-                                        modifier = Modifier.size(14.dp),
-                                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
-                                    )
-                                    Text(
-                                        text = it,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
-                                    )
-                                }
-                            }
-                            activity.workoutId?.let {
-                                Icon(
-                                    imageVector = Icons.Default.FitnessCenter,
-                                    contentDescription = "workout",
-                                    modifier = Modifier.size(14.dp),
-                                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
-                                )
-                            }
-                        }
+                        Text(
+                            text = Formatter.localDateTime(activity.date),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
+                        )
                     }
-
                     Spacer(modifier = Modifier.weight(1f))
                     activity.stravaId?.let {
                         Icon(
@@ -168,16 +114,63 @@ fun ActivityCard(
                     }
                 }
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text(
-                        text = Formatter.localDateTime(activity.date),
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
-                    )
-
+                    activity.effort?.let {
+                        Row(horizontalArrangement = Arrangement.spacedBy(1.dp)) {
+                            Icon(
+                                imageVector = Icons.Default.Whatshot,
+                                contentDescription = "effort",
+                                modifier = Modifier.size(14.dp),
+                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
+                            )
+                            Text(
+                                text = "${(it / 10).toInt()}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
+                            )
+                        }
+                    }
+                    activity.feel?.let {
+                        Row(horizontalArrangement = Arrangement.spacedBy(1.dp)) {
+                            Icon(
+                                imageVector = feelIcon(it),
+                                contentDescription = "feel",
+                                modifier = Modifier.size(14.dp),
+                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
+                            )
+                            Text(
+                                text = feelLabel(it),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
+                            )
+                        }
+                    }
+                    activity.trainingEffect?.let {
+                        Row(horizontalArrangement = Arrangement.spacedBy(1.dp)) {
+                            Icon(
+                                imageVector = Icons.Default.Insights,
+                                contentDescription = "benefits",
+                                modifier = Modifier.size(14.dp),
+                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
+                            )
+                            Text(
+                                text = it,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
+                            )
+                        }
+                    }
+                    activity.workoutId?.let {
+                        Icon(
+                            imageVector = Icons.Default.FitnessCenter,
+                            contentDescription = "workout",
+                            modifier = Modifier.size(14.dp),
+                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
+                        )
+                    }
+                    Spacer(modifier = Modifier.weight(1f))
                     activity.distance?.let {
                         Text(
                             text = "${Formatter.distance(it)} km",
@@ -187,6 +180,7 @@ fun ActivityCard(
                     }
                 }
             }
+
         }
     }
 }
