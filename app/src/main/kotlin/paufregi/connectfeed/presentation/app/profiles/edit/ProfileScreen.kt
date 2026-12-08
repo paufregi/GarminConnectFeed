@@ -141,19 +141,19 @@ internal fun ProfileContent(
                 modifier = Modifier.testTag("rename_toggle"),
             )
             Toggle(
-                label = "Customizable water",
+                label = "Override water",
                 checked = state.profile.customWater,
                 onChange = { onAction(ProfileAction.SetCustomWater(it)) },
                 modifier = Modifier.testTag("custom_water_toggle"),
             )
             Toggle(
-                label = "Set gear",
+                label = "Edit gear",
                 checked = state.profile.gear,
                 onChange = { onAction(ProfileAction.SetGear(it)) },
                 modifier = Modifier.testTag("gear_toggle"),
             )
             Toggle(
-                label = "Feel & Effort",
+                label = "Edit feel and effort",
                 checked = state.profile.feelAndEffort,
                 onChange = { onAction(ProfileAction.SetFeelAndEffort(it)) },
                 modifier = Modifier.testTag("feel_and_effort_toggle"),
