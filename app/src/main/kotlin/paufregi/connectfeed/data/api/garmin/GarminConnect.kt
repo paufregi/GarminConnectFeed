@@ -30,7 +30,7 @@ interface GarminConnect {
     @POST("/upload-service/upload")
     suspend fun uploadFile(@Part file: MultipartBody.Part): Response<Unit>
 
-    @GET("/activitylist-service/activity/{id}")
+    @GET("/activity-service/activity/{id}")
     suspend fun getActivity(
         @Path("id") id: Long
     ): Response<ActivityDto>
