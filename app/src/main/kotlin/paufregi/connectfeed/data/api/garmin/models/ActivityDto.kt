@@ -31,7 +31,7 @@ data class ActivityDto(
         @SerialName("distance")
         val distance: Double?,
         @SerialName("trainingEffectLabel")
-        val trainingEffectLabel: String,
+        val trainingEffectLabel: String?,
         @SerialName("directWorkoutFeel")
         val feel: Float?,
         @SerialName("directWorkoutRpe")
