@@ -35,6 +35,18 @@ object Formatter {
     fun distance(distance: Int): String =
         "%,d".format(Locale.getDefault(), distance / 1000)
 
+    fun trainingEffect(trainingEffect: String?): String? =
+        trainingEffect?.let {
+            val label = when (it) {
+                "SPEED" -> "sprint"
+                "ANAEROBIC_CAPACITY" -> "anaerobic capacity"
+                "LACTATE_THRESHOLD" -> "threshold"
+                "AEROBIC_BASE" -> "base"
+                else -> it
+            }
+            return label.lowercase().vo2max()
+        }
+
     fun garminDescription(workout: String?) =
         workout?.let { "Workout: ${it.lowercase().vo2max()}" }
 
@@ -53,15 +65,6 @@ object Formatter {
                 }
 
                 workout?.let { add("Workout: ${it.lowercase().vo2max()}") }
-                trainingEffect?.let {
-                    val label = when (it) {
-                        "SPEED" -> "sprint"
-                        "ANAEROBIC_CAPACITY" -> "anaerobic capacity"
-                        "LACTATE_THRESHOLD" -> "threshold"
-                        "AEROBIC_BASE" -> "base"
-                        else -> it
-                    }
-                    add("Benefit: ${label.lowercase().vo2max()}")
-                }
+                trainingEffect?.let { add("Benefit: $it") }
             }.joinToString("\n")
 }
