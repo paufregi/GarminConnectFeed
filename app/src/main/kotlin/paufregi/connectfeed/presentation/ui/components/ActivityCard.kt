@@ -52,12 +52,12 @@ fun ActivityCard(
     onClick: () -> Unit = {},
 ) {
     fun feelLabel(value: Float) = when (value) {
-        0f -> "Very weak"
-        25f -> "Weak"
-        50f -> "Normal"
-        75f -> "Strong"
-        100f -> "Very strong"
-        else -> "Unknown"
+        0f -> "very weak"
+        25f -> "weak"
+        50f -> "normal"
+        75f -> "strong"
+        100f -> "very strong"
+        else -> "unknown"
     }
 
     fun feelIcon(value: Float) = when (value) {
@@ -115,7 +115,10 @@ fun ActivityCard(
                 }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier
+                        .padding(top = 4.dp)
+                        .fillMaxWidth()
                 ) {
                     activity.effort?.let {
                         Row(horizontalArrangement = Arrangement.spacedBy(1.dp)) {
