@@ -4,7 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import paufregi.connectfeed.core.models.EventType
 import paufregi.connectfeed.data.api.garmin.serializers.EventTypeSerializer
-import paufregi.connectfeed.data.api.garmin.serializers.LocalDateTimeSerializer
+import paufregi.connectfeed.data.api.garmin.serializers.IsoLocalDateTimeSerializer
 import java.time.LocalDateTime
 
 @Serializable
@@ -26,7 +26,7 @@ data class ActivityDto(
     @Serializable
     data class SummaryDto(
         @SerialName("startTimeLocal")
-        @Serializable(with = LocalDateTimeSerializer::class)
+        @Serializable(with = IsoLocalDateTimeSerializer::class)
         val startTime: LocalDateTime,
         @SerialName("distance")
         val distance: Double?,
