@@ -1,6 +1,7 @@
 package paufregi.connectfeed.core.usecases
 
 import paufregi.connectfeed.core.models.Activity
+import paufregi.connectfeed.core.utils.Formatter
 import paufregi.connectfeed.data.repository.GarminRepository
 import javax.inject.Inject
 
@@ -16,7 +17,7 @@ class GetActivity @Inject constructor(
                     type = dto.type.type,
                     eventType = dto.eventType,
                     distance = dto.summary.distance?.takeIf { it > 0 },
-                    trainingEffect = dto.summary.trainingEffectLabel,
+                    trainingEffect = Formatter.trainingEffect(dto.summary.trainingEffectLabel),
                     date = dto.summary.startTime,
                     workoutId = dto.metadata.workoutId,
                     feel = dto.summary.feel?.takeIf { it > 0 },
