@@ -48,5 +48,16 @@ jobs:
       - name: Android tests
         run: ./gradlew pixel10Check
 
+      - name: Upload Android test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-test-reports-${{ github.run_attempt }}-${{ github.sha }}
+          path: |
+            app/build/outputs/androidTest-results/**
+            app/build/reports/androidTests/**
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Lint
         run: ./gradlew lint
