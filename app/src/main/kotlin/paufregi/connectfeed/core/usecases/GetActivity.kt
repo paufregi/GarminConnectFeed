@@ -20,7 +20,7 @@ class GetActivity @Inject constructor(
                     trainingEffect = Formatter.trainingEffect(dto.summary.trainingEffectLabel),
                     date = dto.summary.startTime,
                     workoutId = dto.metadata.workoutId,
-                    feel = dto.summary.feel?.takeIf { it > 0 },
+                    feel = dto.summary.feel,
                     effort = dto.summary.effort?.takeIf { it > 0 },
                     stravaId = stravaId,
                 )
