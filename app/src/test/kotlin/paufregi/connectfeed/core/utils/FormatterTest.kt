@@ -118,6 +118,13 @@ class FormatterTest {
     }
 
     @Test
+    fun `Formatter training effect - unknown`() {
+        val result = Formatter.trainingEffect("UNKNOWN")
+
+        assertThat(result).isNull()
+    }
+
+    @Test
     fun `Formatter garmin description`() {
         val result = Formatter.garminDescription("VO2 Max - Zone 5")
 

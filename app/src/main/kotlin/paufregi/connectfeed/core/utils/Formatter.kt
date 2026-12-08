@@ -42,9 +42,10 @@ object Formatter {
                 "ANAEROBIC_CAPACITY" -> "anaerobic capacity"
                 "LACTATE_THRESHOLD" -> "threshold"
                 "AEROBIC_BASE" -> "base"
+                "UNKNOWN" -> null
                 else -> it
             }
-            return label.lowercase().vo2max()
+            return label?.lowercase()?.vo2max()
         }
 
     fun garminDescription(workout: String?) =
