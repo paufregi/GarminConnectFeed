@@ -657,8 +657,8 @@ val activityJson = """
             "manualActivity": false
         },
         "summaryDTO": {
-            "startTimeLocal": "2024-10-24 20:15:00",
-            "startTimeGMT": "2024-10-24 07:15:00",
+            "startTimeLocal": "2024-10-24T20:15:00.0",
+            "startTimeGMT": "2024-10-24T07:15:00.0",
             "startLatitude": -36.84929880313575,
             "startLongitude": 174.7583261411637,
             "distance": 17803.69921875,
@@ -1145,6 +1145,9 @@ val connectDispatcher: Dispatcher = object : Dispatcher(){
 
             path == "/gear-service/gear/v2/list" && request.method == "GET" ->
                 MockResponse(code = 200, body = gearsJson)
+
+            path.startsWith("/activity-service") && request.method == "GET" ->
+                MockResponse(code = 200, body = activityJson)
 
             path.startsWith("/gear-service/activity/v2") && path.endsWith("/associated-gear") && request.method == "PUT" ->
                 MockResponse(200)
