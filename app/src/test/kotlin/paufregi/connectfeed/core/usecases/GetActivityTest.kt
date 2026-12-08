@@ -46,7 +46,7 @@ class GetActivityTest {
             summary = ActivityDto.SummaryDto(
                 startTime = date,
                 distance = 1234.5,
-                trainingEffectLabel = "Base",
+                trainingEffectLabel = "BASE",
                 feel = 50f,
                 effort = 75f,
             ),
@@ -60,7 +60,7 @@ class GetActivityTest {
             type = ActivityType.Running,
             eventType = EventType.Training,
             distance = 1234.5,
-            trainingEffect = "Base",
+            trainingEffect = "base",
             date = date,
             workoutId = 42,
             feel = 50f,
