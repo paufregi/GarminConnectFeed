@@ -27,9 +27,9 @@ import paufregi.connectfeed.presentation.ui.models.Status
 @ExperimentalCoroutinesApi
 @HiltViewModel(assistedFactory = QuickEditViewModel.Factory::class)
 class QuickEditViewModel @AssistedInject constructor(
-    private val getActivity: GetActivity,
     getProfiles: GetProfiles,
     getGears: GetGears,
+    private val getActivity: GetActivity,
     private val getWorkout: GetWorkout,
     private val updateActivity: QuickUpdateActivity,
     private val notification: NotificationManager,
@@ -50,13 +50,11 @@ class QuickEditViewModel @AssistedInject constructor(
         .onStart { load() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000L), _state.value)
 
-    private fun load() = viewModelScope.launch {
-        _state.update { it.copy(status = Status.Loading) }
-
+    private suspend fun load() {
         getActivity(id, stravaId)
             .onSuccess { activity -> _state.update { it.copy(activity = activity) } }
-            .onFailure {
-                notification.show("Failed to load activity: ${it.message}")
+            .onFailure { err ->
+                notification.show("Failed to load activity: ${err.message}")
                 _state.update { it.copy(notFound = true) }
             }
             .finally { _state.update { it.copy(status = null) } }

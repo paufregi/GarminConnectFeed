@@ -7,6 +7,8 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -20,7 +22,6 @@ import paufregi.connectfeed.core.usecases.GetEventTypes
 import paufregi.connectfeed.core.usecases.GetGears
 import paufregi.connectfeed.core.usecases.GetWorkout
 import paufregi.connectfeed.core.usecases.UpdateActivity
-import paufregi.connectfeed.core.utils.finally
 import paufregi.connectfeed.core.utils.updateIf
 import paufregi.connectfeed.presentation.ui.components.NotificationManager
 import paufregi.connectfeed.presentation.ui.models.Status
@@ -50,22 +51,24 @@ class EditViewModel @AssistedInject constructor(
         .onStart { load() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000L), _state.value)
 
-    private fun load() = viewModelScope.launch {
+    private suspend fun load() = coroutineScope{
         _state.update { it.copy(status = Status.Loading) }
 
-        val activity = getActivity(id, stravaId)
-            .onFailure { notification.show("Failed to load activity: ${it.message}") }
-            .getOrNull()
-        if (activity == null) {
-            _state.update { it.copy(status = null, notFound = true) }
-            return@launch
-        }
-        _state.update { it.copy(activity = activity) }
+        val activityDeferred = async { getActivity(id, stravaId) }
+        val coursesDeferred = async { getCourses() }
 
-        getCourses()
+        activityDeferred.await()
+            .onSuccess { activity -> _state.update { it.copy(activity = activity) } }
+            .onFailure { err ->
+                notification.show("Failed to load activity: ${err.message}")
+                _state.update { it.copy(notFound = true) }
+            }
+
+        coursesDeferred.await()
             .onSuccess { courses -> _state.update { it.copy(courses = courses) } }
             .onFailure { notification.show("Failed to load courses: ${it.message}") }
-            .finally { _state.update { it.copy(status = null) } }
+
+        _state.update { it.copy(status = null) }
     }
 
     internal fun injectState(state: EditState) {

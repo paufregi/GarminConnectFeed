@@ -20,4 +20,20 @@ data class UpdateActivityDto(
     val metadata: MetadataDto?,
     @SerialName("summaryDTO")
     val summary: SummaryDto?
-)
+) {
+    @Serializable
+    data class SummaryDto(
+        @SerialName("waterConsumed")
+        val water: Int?,
+        @SerialName("directWorkoutFeel")
+        val feel: Float?, // 0.0-25.0-50.0-75.0-100.0
+        @SerialName("directWorkoutRpe")
+        val effort: Float?, // 10.0-100.0 (step 10.0)
+    )
+
+    @Serializable
+    data class MetadataDto(
+        @SerialName("associatedCourseId")
+        val courseId: Long?,
+    )
+}

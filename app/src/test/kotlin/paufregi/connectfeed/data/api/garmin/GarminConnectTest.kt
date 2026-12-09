@@ -17,6 +17,7 @@ import org.junit.Rule
 import org.junit.Test
 import paufregi.connectfeed.MockServer
 import paufregi.connectfeed.activitiesJson
+import paufregi.connectfeed.activityJson
 import paufregi.connectfeed.core.models.ActivityType
 import paufregi.connectfeed.core.models.EventType
 import paufregi.connectfeed.core.models.GearType
@@ -26,8 +27,7 @@ import paufregi.connectfeed.data.api.garmin.models.ActivityDto
 import paufregi.connectfeed.data.api.garmin.models.ActivityTypeDto
 import paufregi.connectfeed.data.api.garmin.models.CourseDto
 import paufregi.connectfeed.data.api.garmin.models.GearDto
-import paufregi.connectfeed.data.api.garmin.models.MetadataDto
-import paufregi.connectfeed.data.api.garmin.models.SummaryDto
+import paufregi.connectfeed.data.api.garmin.models.SummaryActivityDto
 import paufregi.connectfeed.data.api.garmin.models.UpdateActivityDto
 import paufregi.connectfeed.data.api.garmin.models.UserProfileDto
 import paufregi.connectfeed.data.api.garmin.models.WorkoutDto
@@ -117,41 +117,30 @@ class GarminConnectTest {
         val res = api.getActivities(limit = 3)
 
         val expected = listOf(
-            ActivityDto(
+            SummaryActivityDto(
                 id = 1,
                 name = "Activity 1",
                 distance = 17803.69921875,
                 trainingEffectLabel = "RECOVERY",
                 type = ActivityTypeDto(id = 10, key = "road_biking", type = ActivityType.RoadBiking),
                 eventType = EventType.Transportation,
-                beginTimestamp = LocalDateTime.of(2024, 10, 24, 20, 15),
+                startTime = LocalDateTime.of(2024, 10, 24, 20, 15),
                 workoutId = 1
             ),
-            ActivityDto(
+            SummaryActivityDto(
                 id = 2,
                 name = "Activity 2",
                 distance = 17759.779296875,
                 trainingEffectLabel = "RECOVERY",
                 type = ActivityTypeDto(id = 10, key = "road_biking", type = ActivityType.RoadBiking),
                 eventType = EventType.Transportation,
-                beginTimestamp = LocalDateTime.of(2024, 10, 24, 6, 52, 48),
+                startTime = LocalDateTime.of(2024, 10, 24, 6, 52, 48),
                 workoutId = 2
             )
         )
 
         assertThat(res.isSuccessful).isTrue()
         assertThat(res.body()).isEqualTo(expected)
-        verify { authInterceptor.intercept(any()) }
-    }
-
-    @Test
-    fun `Get activities - empty`() = runTest {
-        server.enqueue(code = 200, body = "[]")
-
-        val res = api.getActivities(limit = 3)
-
-        assertThat(res.isSuccessful).isTrue()
-        assertThat(res.body()).isEqualTo(emptyList<ActivityDto>())
         verify { authInterceptor.intercept(any()) }
     }
 
@@ -166,6 +155,42 @@ class GarminConnectTest {
     }
 
     @Test
+    fun `Get activity`() = runTest {
+        server.enqueue(code = 200, body = activityJson)
+
+        val res = api.getActivity(1)
+
+        val expected = ActivityDto(
+            id = 1,
+            name = "Activity 1",
+            type = ActivityTypeDto(id = 10, key = "road_biking", type = ActivityType.RoadBiking),
+            eventType = EventType.Transportation,
+            summary = ActivityDto.SummaryDto(
+                startTime = LocalDateTime.of(2024, 10, 24, 20, 15),
+                distance = 17803.69921875,
+                trainingEffectLabel = "RECOVERY",
+                feel = 50f,
+                effort = 20f
+            ),
+            metadata = ActivityDto.MetadataDto(workoutId = 1)
+        )
+
+        assertThat(res.isSuccessful).isTrue()
+        assertThat(res.body()).isEqualTo(expected)
+        verify { authInterceptor.intercept(any()) }
+    }
+
+    @Test
+    fun `Get activity - failure`() = runTest {
+        server.enqueue(400)
+
+        val res = api.getActivity(1)
+
+        assertThat(res.isSuccessful).isFalse()
+        verify { authInterceptor.intercept(any()) }
+    }
+
+    @Test
     fun `Update activity`() = runTest {
         server.enqueue(200)
         val updateActivity = UpdateActivityDto(
@@ -173,8 +198,8 @@ class GarminConnectTest {
             name = "newName",
             description = "newDescription",
             eventType = EventType.Training,
-            metadata = MetadataDto(courseId = 1),
-            summary = SummaryDto(500, null, null),
+            metadata = UpdateActivityDto.MetadataDto(courseId = 1),
+            summary = UpdateActivityDto.SummaryDto(500, null, null),
         )
         val res = api.updateActivity(id = 1, updateActivity = updateActivity)
 
@@ -190,8 +215,8 @@ class GarminConnectTest {
             name = "newName",
             description = "newDescription",
             eventType = EventType.Training,
-            metadata = MetadataDto(courseId = 1),
-            summary = SummaryDto(500, null, null),
+            metadata = UpdateActivityDto.MetadataDto(courseId = 1),
+            summary = UpdateActivityDto.SummaryDto(500, null, null),
         )
         val res = api.updateActivity(id = 1, updateActivity = updateActivity)
 

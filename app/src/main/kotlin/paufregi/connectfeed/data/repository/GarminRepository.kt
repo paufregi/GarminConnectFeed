@@ -14,8 +14,7 @@ import paufregi.connectfeed.core.utils.toResult
 import paufregi.connectfeed.data.api.garmin.GarminConnect
 import paufregi.connectfeed.data.api.garmin.models.ActivityDto
 import paufregi.connectfeed.data.api.garmin.models.GearDto
-import paufregi.connectfeed.data.api.garmin.models.MetadataDto
-import paufregi.connectfeed.data.api.garmin.models.SummaryDto
+import paufregi.connectfeed.data.api.garmin.models.SummaryActivityDto
 import paufregi.connectfeed.data.api.garmin.models.UpdateActivityDto
 import paufregi.connectfeed.data.repository.converters.toCore
 import paufregi.connectfeed.data.utils.Cache
@@ -28,20 +27,17 @@ class GarminRepository @Inject constructor(private val garminConnect: GarminConn
 
     private val courseCache: Cache<Result<List<Course>>> = Cache()
 
-    @Volatile
-    private var cacheActivities: Map<Long, ActivityDto> = emptyMap()
-
     suspend fun getUser(): Result<User> =
         garminConnect.getUserProfile()
             .toResult()
             .map { it.toCore() }
 
-    suspend fun getActivities(limit: Int): Result<List<ActivityDto>> =
+    suspend fun getActivities(limit: Int): Result<List<SummaryActivityDto>> =
         garminConnect.getActivities(limit)
             .toResult(emptyList())
-            .onSuccess { cacheActivities = it.associateBy { activity -> activity.id } }
 
-    fun getActivity(id: Long) = cacheActivities[id]
+    suspend fun getActivity(id: Long): Result<ActivityDto> =
+        garminConnect.getActivity(id).toResult()
 
     suspend fun getCourses(force: Boolean = false): Result<List<Course>> =
         courseCache.get(force) {
@@ -75,8 +71,8 @@ class GarminRepository @Inject constructor(private val garminConnect: GarminConn
             name = name,
             description = description,
             eventType = eventType,
-            metadata = MetadataDto(course?.id),
-            summary = SummaryDto(water, feel, effort)
+            metadata = UpdateActivityDto.MetadataDto(course?.id),
+            summary = UpdateActivityDto.SummaryDto(water, feel, effort)
         )
 
         return garminConnect.updateActivity(activity.id, request).toResult()

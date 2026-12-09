@@ -4,6 +4,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.firstOrNull
 import paufregi.connectfeed.core.models.Activity
+import paufregi.connectfeed.core.utils.Formatter
 import paufregi.connectfeed.core.utils.mapList
 import paufregi.connectfeed.data.repository.GarminRepository
 import paufregi.connectfeed.data.repository.StravaRepository
@@ -30,7 +31,7 @@ class GetActivities @Inject constructor(
 
         garminResult.mapList { garminActivity ->
             val matchedStravaId = stravaActivities.find {
-                Duration.between(it.startDate, garminActivity.beginTimestamp).abs() <= Duration.ofMinutes(1) &&
+                Duration.between(it.startDate, garminActivity.startTime).abs() <= Duration.ofMinutes(1) &&
                         it.sportType.type.compatible(garminActivity.type.type)
             }?.id
 
@@ -40,8 +41,8 @@ class GetActivities @Inject constructor(
                 type = garminActivity.type.type,
                 eventType = garminActivity.eventType,
                 distance = garminActivity.distance.takeIf { it > 0 },
-                trainingEffect = garminActivity.trainingEffectLabel,
-                date = garminActivity.beginTimestamp,
+                trainingEffect = Formatter.trainingEffect(garminActivity.trainingEffectLabel),
+                date = garminActivity.startTime,
                 workoutId = garminActivity.workoutId,
                 stravaId = matchedStravaId,
             )

@@ -531,6 +531,197 @@ val activitiesJson = """
     ]
 """.trimIndent()
 
+val activityJson = """
+    {
+        "activityId": 1,
+        "activityUUID": {
+            "uuid": "7bc4aa5b-5181-469d-99f0-2c68d7b8b241"
+        },
+        "activityName": "Activity 1",
+        "userProfileId": 75364678,
+        "isMultiSportParent": false,
+        "activityTypeDTO": {
+            "typeId": 10,
+            "typeKey": "road_biking",
+            "parentTypeId": 2,
+            "isHidden": false,
+            "usesConnectedGps": true,
+            "restricted": false,
+            "trimmable": true
+        },
+        "eventTypeDTO": {
+            "typeId": 5,
+            "typeKey": "transportation",
+            "sortOrder": 8
+        },
+        "accessControlRuleDTO": {
+            "typeId": 2,
+            "typeKey": "private"
+        },
+        "timeZoneUnitDTO": {
+            "unitId": 130,
+            "unitKey": "Pacific/Auckland",
+            "factor": 0.0,
+            "timeZone": "Pacific/Auckland"
+        },
+        "metadataDTO": {
+            "isOriginal": true,
+            "deviceApplicationInstallationId": 1020922,
+            "agentApplicationInstallationId": null,
+            "agentString": null,
+            "fileFormat": {
+                "formatId": 7,
+                "formatKey": "fit"
+            },
+            "associatedCourseId": null,
+            "lastUpdateDate": "2026-12-03T03:27:06.0",
+            "uploadedDate": "2026-12-03T01:08:50.0",
+            "videoUrl": null,
+            "hasPolyline": true,
+            "hasChartData": true,
+            "hasHrTimeInZones": true,
+            "hasPowerTimeInZones": true,
+            "userInfoDto": {
+                "userProfilePk": 75364678,
+                "displayname": "49117e9d-b3c1-45b0-a1db-732556749653",
+                "fullname": "Paul",
+                "profileImageUrlLarge": "https://s3.amazonaws.com/garmin-connect-prod/profile_images/baddb995-3078-49c1-9930-472c93943370-75364678.jpg",
+                "profileImageUrlMedium": "https://s3.amazonaws.com/garmin-connect-prod/profile_images/12a03481-60dd-4766-9ab8-f14bb44518d2-75364678.jpg",
+                "profileImageUrlSmall": "https://s3.amazonaws.com/garmin-connect-prod/profile_images/eedf99a7-3de6-4c8e-9b17-740efd891672-75364678.jpg",
+                "userPro": false
+            },
+            "childIds": [],
+            "childActivityTypes": [],
+            "sensors": [
+                {
+                    "manufacturer": "GARMIN",
+                    "serialNumber": 3453863565,
+                    "sku": "006-B4130-00",
+                    "fitProductNumber": 4130,
+                    "sourceType": "ANTPLUS",
+                    "antplusDeviceType": "HEART_RATE",
+                    "softwareVersion": 8.9,
+                    "batteryStatus": "OK"
+                },
+                {
+                    "manufacturer": "GARMIN",
+                    "serialNumber": 3453863565,
+                    "sku": "006-B4130-00",
+                    "fitProductNumber": 4130,
+                    "sourceType": "ANTPLUS",
+                    "antplusDeviceType": "STRIDE_SPEED_DISTANCE",
+                    "softwareVersion": 8.9
+                },
+                {
+                    "manufacturer": "GARMIN",
+                    "serialNumber": 3453863565,
+                    "sku": "006-B4130-00",
+                    "fitProductNumber": 4130,
+                    "sourceType": "ANTPLUS",
+                    "antplusDeviceType": "RUN",
+                    "softwareVersion": 8.9,
+                    "batteryStatus": "OK"
+                }
+            ],
+            "activityImages": [],
+            "manufacturer": "GARMIN",
+            "diveNumber": null,
+            "lapCount": 4,
+            "associatedWorkoutId": 1,
+            "isAtpActivity": false,
+            "deviceMetaDataDTO": {
+                "deviceId": "3999940010",
+                "deviceTypePk": 36947,
+                "deviceVersionPk": 1020922
+            },
+            "hasIntensityIntervals": false,
+            "hasSplits": false,
+            "eBikeMaxAssistModes": null,
+            "eBikeBatteryUsage": null,
+            "eBikeBatteryRemaining": null,
+            "eBikeAssistModeInfoDTOList": null,
+            "hasRunPowerWindData": true,
+            "calendarEventInfo": null,
+            "groupRideUUID": null,
+            "hasHeatMap": false,
+            "sessionResultType": "ORIGINAL",
+            "hasMultiDayActivities": false,
+            "thirdPartyGymEquipment": [],
+            "personalRecord": false,
+            "gcj02": false,
+            "runPowerWindDataEnabled": true,
+            "trimmed": false,
+            "autoCalcCalories": false,
+            "favorite": false,
+            "elevationCorrected": false,
+            "manualActivity": false
+        },
+        "summaryDTO": {
+            "startTimeLocal": "2024-10-24T20:15:00.0",
+            "startTimeGMT": "2024-10-24T07:15:00.0",
+            "startLatitude": -36.84929880313575,
+            "startLongitude": 174.7583261411637,
+            "distance": 17803.69921875,
+            "duration": 2718.678955078125,
+            "movingDuration": 2577.4530029296875,
+            "elapsedDuration": 2718.678955078125,
+            "elevationGain": 142.0,
+            "elevationLoss": 136.0,
+            "maxElevation": 70.4000015258789,
+            "minElevation": -8.399999618530273,
+            "avgElevation": 31.83,
+            "averageSpeed": 6.548999786376953,
+            "averageMovingSpeed": 2.043425856423829,
+            "maxSpeed": 14.508999824523926,
+            "calories": 429.0,
+            "bmrCalories": 62.0,
+            "averageHR": 136.0,
+            "maxHR": 171.0,
+            "minHR": 84.0,
+            "averageRunCadence": 67.0,
+            "maxRunCadence": 110.0,
+            "averageTemperature": 27.993848992293046,
+            "maxTemperature": 22.0,
+            "minTemperature": 17.0,
+            "averagePower": 135.0,
+            "maxPower": 949.0,
+            "minPower": 59.0,
+            "normalizedPower": 161.0,
+            "totalWork": 103.10213316404219,
+            "groundContactTime": 305.70001220703125,
+            "groundContactBalanceLeft": 50.7400016784668,
+            "strideLength": 84.57999877929689,
+            "verticalOscillation": 7.2,
+            "trainingEffect": 2.4000000953674316,
+            "anaerobicTrainingEffect": 1.100000023841858,
+            "aerobicTrainingEffectMessage": "MINOR_AEROBIC_BENEFIT_0",
+            "anaerobicTrainingEffectMessage": "MINOR_ANAEROBIC_BENEFIT_15",
+            "verticalRatio": 8.3100004196167,
+            "endLatitude": -36.87170471996069,
+            "endLongitude": 174.6240296959877,
+            "maxVerticalSpeed": 27.600000381469727,
+            "waterEstimated": 324.0,
+            "waterConsumed": 500.0,
+            "minRespirationRate": 22.940000534057617,
+            "maxRespirationRate": 35.27000045776367,
+            "avgRespirationRate": 28.65999984741211,
+            "trainingEffectLabel": "RECOVERY",
+            "activityTrainingLoad": 66.91346740722656,
+            "minActivityLapDuration": 475.56298828125,
+            "directWorkoutFeel": 50,
+            "directWorkoutRpe": 20,
+            "moderateIntensityMinutes": 20,
+            "vigorousIntensityMinutes": 21,
+            "steps": 5018,
+            "recoveryHeartRate": 15,
+            "avgGradeAdjustedSpeed": 2.0450000762939453,
+            "differenceBodyBattery": -3
+        },
+        "locationName": "Auckland",
+        "splitSummaries": []
+    }
+""".trimIndent()
+
 val coursesJson = """
     [
         {
@@ -954,6 +1145,9 @@ val connectDispatcher: Dispatcher = object : Dispatcher(){
 
             path == "/gear-service/gear/v2/list" && request.method == "GET" ->
                 MockResponse(code = 200, body = gearsJson)
+
+            path.startsWith("/activity-service") && request.method == "GET" ->
+                MockResponse(code = 200, body = activityJson)
 
             path.startsWith("/gear-service/activity/v2") && path.endsWith("/associated-gear") && request.method == "PUT" ->
                 MockResponse(200)

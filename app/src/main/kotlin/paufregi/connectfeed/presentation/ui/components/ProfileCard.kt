@@ -25,16 +25,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
+import paufregi.connectfeed.core.models.ActivityType
+import paufregi.connectfeed.core.models.Course
+import paufregi.connectfeed.core.models.EventType
 import paufregi.connectfeed.core.models.Profile
 import paufregi.connectfeed.presentation.ui.icons.Connect
 import paufregi.connectfeed.presentation.ui.icons.garmin.Shoe
 import paufregi.connectfeed.presentation.ui.utils.iconFor
 
+@Preview
 @Composable
 @ExperimentalMaterial3Api
 fun ProfileCard(
-    profile: Profile,
+    @PreviewParameter(PreviewProfile::class) profile: Profile,
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
     onDelete: (() -> Unit)? = null,
@@ -64,7 +71,7 @@ fun ProfileCard(
             Icon(
                 imageVector = iconFor(profile.type),
                 contentDescription = profile.type.toString(),
-                modifier = Modifier.size(28.dp),
+                modifier = Modifier.size(30.dp),
                 tint = MaterialTheme.colorScheme.primary
             )
             Column(
@@ -79,31 +86,31 @@ fun ProfileCard(
                         imageVector = Icons.Outlined.Map,
                         contentDescription = "Course",
                         tint = iconTint(profile.course != null),
-                        modifier = Modifier.size(12.dp)
+                        modifier = Modifier.size(14.dp)
                     )
                     Icon(
                         imageVector = Icons.Outlined.WaterDrop,
                         contentDescription = "Water",
                         tint = iconTint(profile.water != null),
-                        modifier = Modifier.size(12.dp)
+                        modifier = Modifier.size(14.dp)
                     )
                     Icon(
                         imageVector = Icons.Connect.Shoe,
                         contentDescription = "Shoe",
                         tint = iconTint(profile.gear),
-                        modifier = Modifier.size(12.dp)
+                        modifier = Modifier.size(14.dp)
                     )
                     Icon(
                         imageVector = Icons.Outlined.SentimentVerySatisfied,
                         contentDescription = "Feel & Effort",
                         tint = iconTint(profile.feelAndEffort),
-                        modifier = Modifier.size(12.dp)
+                        modifier = Modifier.size(14.dp)
                     )
                     Icon(
                         imageVector = Icons.AutoMirrored.Outlined.TrendingUp,
                         contentDescription = "Training Effect",
                         tint = iconTint(profile.trainingEffect),
-                        modifier = Modifier.size(12.dp)
+                        modifier = Modifier.size(14.dp)
                     )
                 }
             }
@@ -118,4 +125,18 @@ fun ProfileCard(
             }
         }
     }
+}
+
+class PreviewProfile: PreviewParameterProvider<Profile> {
+    override val values = sequenceOf(
+        Profile(
+            id = 1,
+            name = "profile 1",
+            rename = true,
+            eventType = EventType.Training,
+            type = ActivityType.Cycling,
+            course = Course(id = 1, name = "course 1", distance = 10234.00, type = ActivityType.Cycling),
+            water = 550
+        )
+    )
 }

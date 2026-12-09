@@ -69,6 +69,62 @@ class FormatterTest {
     }
 
     @Test
+    fun `Formatter training effect - speed`() {
+        val result = Formatter.trainingEffect("SPEED")
+
+        assertThat(result).isEqualTo("sprint")
+    }
+
+    @Test
+    fun `Formatter training effect - anaerobic capacity`() {
+        val result = Formatter.trainingEffect("ANAEROBIC_CAPACITY")
+
+        assertThat(result).isEqualTo("anaerobic capacity")
+    }
+
+    @Test
+    fun `Formatter training effect - lactate threshold`() {
+        val result = Formatter.trainingEffect("LACTATE_THRESHOLD")
+
+        assertThat(result).isEqualTo("threshold")
+    }
+
+    @Test
+    fun `Formatter training effect - aerobic base`() {
+        val result = Formatter.trainingEffect("AEROBIC_BASE")
+
+        assertThat(result).isEqualTo("base")
+    }
+
+    @Test
+    fun `Formatter training effect - vo2max`() {
+        val result = Formatter.trainingEffect("VO2MAX")
+
+        assertThat(result).isEqualTo("VO₂ max")
+    }
+
+    @Test
+    fun `Formatter training effect - tempo`() {
+        val result = Formatter.trainingEffect("TEMPO")
+
+        assertThat(result).isEqualTo("tempo")
+    }
+
+    @Test
+    fun `Formatter training effect - recovery`() {
+        val result = Formatter.trainingEffect("RECOVERY")
+
+        assertThat(result).isEqualTo("recovery")
+    }
+
+    @Test
+    fun `Formatter training effect - unknown`() {
+        val result = Formatter.trainingEffect("UNKNOWN")
+
+        assertThat(result).isNull()
+    }
+
+    @Test
     fun `Formatter garmin description`() {
         val result = Formatter.garminDescription("VO2 Max - Zone 5")
 
@@ -86,7 +142,7 @@ class FormatterTest {
     fun `Formatter strava description`() {
         val result = Formatter.stravaDescription(
             description = "description",
-            trainingEffect = "VO2MAX",
+            trainingEffect = "VO₂ max",
             workout = "VO2 Max - Zone 5",
         )
 
@@ -97,7 +153,7 @@ class FormatterTest {
     fun `Formatter strava description - null description`() {
         val result = Formatter.stravaDescription(
             description = null,
-            trainingEffect = "VO2MAX",
+            trainingEffect = "VO₂ max",
             workout = "VO2 Max - Zone 5",
         )
 
@@ -119,7 +175,7 @@ class FormatterTest {
     fun `Formatter strava description - null workout`() {
         val result = Formatter.stravaDescription(
             description = "description",
-            trainingEffect = "VO2MAX",
+            trainingEffect = "VO₂ max",
             workout = null,
         )
 
@@ -141,7 +197,7 @@ class FormatterTest {
     fun `Formatter strava description - null description and workout`() {
         val result = Formatter.stravaDescription(
             description = null,
-            trainingEffect = "VO2MAX",
+            trainingEffect = "VO₂ max",
             workout = null,
         )
 
