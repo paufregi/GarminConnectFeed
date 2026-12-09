@@ -46,7 +46,18 @@ jobs:
         run: ./gradlew test
 
       - name: Android tests
+        id: android_tests
         run: ./gradlew pixel10Check
+
+      - name: Upload Android test results
+        if: ${{ failure() && steps.android_tests.outcome == 'failure' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-test-results
+          path: |
+            app/build/outputs/androidTest-results/
+            app/build/reports/androidTests/
+          if-no-files-found: warn
 
       - name: Lint
         run: ./gradlew lint
