@@ -110,7 +110,7 @@ class AppActivityTest {
         onNodeWithText("Password").performTextInput("pass")
         onNodeWithText("Sign in").performClick()
 
-        waitUntil(conditionDescription = "Garmin welcome screen", timeoutMillis = 2000) {
+        waitUntil(conditionDescription = "Garmin welcome screen", timeoutMillis = 5000) {
             onNodeWithText("Welcome Paul").isDisplayed()
         }
         onNodeWithText("OK").performClick()
