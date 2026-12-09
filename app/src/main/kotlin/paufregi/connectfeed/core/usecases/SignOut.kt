@@ -1,7 +1,7 @@
 package paufregi.connectfeed.core.usecases
 
 import paufregi.connectfeed.data.repository.AuthRepository
-import paufregi.connectfeed.system.SyncJobsScheduler
+import paufregi.connectfeed.system.work.SyncJobsScheduler
 import javax.inject.Inject
 
 class SignOut @Inject constructor(

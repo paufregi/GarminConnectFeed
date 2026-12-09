@@ -1,8 +1,9 @@
-package paufregi.connectfeed.system
+package paufregi.connectfeed.system.work
 
 import android.content.Context
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ListenableWorker
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
@@ -26,7 +27,7 @@ class SyncJobsScheduler @Inject constructor(
         workManager.cancelUniqueWork(RefreshUserWorker.WORK_NAME)
     }
 
-    private inline fun <reified T : androidx.work.ListenableWorker> schedule(workName: String) {
+    private inline fun <reified T : ListenableWorker> schedule(workName: String) {
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.CONNECTED)
             .build()

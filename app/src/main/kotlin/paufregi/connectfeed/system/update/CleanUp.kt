@@ -1,4 +1,4 @@
-package paufregi.connectfeed.system
+package paufregi.connectfeed.system.update
 
 import android.content.Context
 import android.util.Log

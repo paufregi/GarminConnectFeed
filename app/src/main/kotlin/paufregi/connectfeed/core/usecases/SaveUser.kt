@@ -2,7 +2,7 @@ package paufregi.connectfeed.core.usecases
 
 import paufregi.connectfeed.core.models.User
 import paufregi.connectfeed.data.repository.AuthRepository
-import paufregi.connectfeed.system.SyncJobsScheduler
+import paufregi.connectfeed.system.work.SyncJobsScheduler
 import javax.inject.Inject
 
 class SaveUser @Inject constructor(

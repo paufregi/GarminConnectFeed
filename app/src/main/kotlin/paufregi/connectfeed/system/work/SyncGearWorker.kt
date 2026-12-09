@@ -1,4 +1,4 @@
-package paufregi.connectfeed.system
+package paufregi.connectfeed.system.work
 
 import android.content.Context
 import androidx.hilt.work.HiltWorker

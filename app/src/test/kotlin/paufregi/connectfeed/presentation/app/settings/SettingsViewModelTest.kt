@@ -30,7 +30,7 @@ import paufregi.connectfeed.core.usecases.SignOut
 import paufregi.connectfeed.core.utils.failure
 import paufregi.connectfeed.presentation.ui.components.NotificationManager
 import paufregi.connectfeed.presentation.utils.MainDispatcherRule
-import paufregi.connectfeed.system.Downloader
+import paufregi.connectfeed.system.update.Downloader
 
 @ExperimentalCoroutinesApi
 class SettingsViewModelTest {

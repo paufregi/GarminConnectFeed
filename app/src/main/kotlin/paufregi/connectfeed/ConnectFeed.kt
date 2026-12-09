@@ -4,7 +4,7 @@ import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import dagger.hilt.android.HiltAndroidApp
-import paufregi.connectfeed.system.CleanUp
+import paufregi.connectfeed.system.update.CleanUp
 import javax.inject.Inject
 
 @HiltAndroidApp

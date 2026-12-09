@@ -14,7 +14,7 @@ import kotlinx.coroutines.SupervisorJob
 import paufregi.connectfeed.BuildConfig
 import paufregi.connectfeed.data.datastore.AuthStore
 import paufregi.connectfeed.data.datastore.models.Auth
-import paufregi.connectfeed.system.Downloader
+import paufregi.connectfeed.system.update.Downloader
 import java.io.File
 import javax.inject.Named
 import javax.inject.Singleton
