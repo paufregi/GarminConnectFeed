@@ -30,6 +30,7 @@ roomVersion = "2.8.5"
 truth = "1.4.5"
 hilt = "2.60.1"
 runner = "1.7.0"
+espresso = "3.7.0"
 turbine = "1.2.1"
 testLogger = "4.0.0"
 
@@ -77,6 +78,7 @@ retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 truth = { module = "com.google.truth:truth", version.ref = "truth" }
 androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "runner" }
+androidx-test-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso" }
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 
 [plugins]
