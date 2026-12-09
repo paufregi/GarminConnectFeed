@@ -4,7 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
@@ -79,9 +79,7 @@ fun ActivityCard(
         Row(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .padding(10.dp)
-                .fillMaxWidth(),
+            modifier = Modifier.padding(10.dp)
         ) {
             Icon(
                 imageVector = iconFor(activity.type),
@@ -92,9 +90,19 @@ fun ActivityCard(
             Column(
                 modifier = Modifier.padding(1.dp)
             ) {
-                Row {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
                     Column(
-                        modifier = Modifier.padding(1.dp)
+                        modifier = Modifier.weight(1f)
+                            .then(
+                                if (activity.stravaId == null && activity.distance != null) {
+                                    Modifier.alignBy(LastBaseline)
+                                } else {
+                                    Modifier
+                                }
+                            )
+                            .padding(1.dp)
                     ) {
                         Text(text = activity.name)
                         Text(
@@ -103,22 +111,35 @@ fun ActivityCard(
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
                         )
                     }
-                    Spacer(modifier = Modifier.weight(1f))
-                    activity.stravaId?.let {
-                        Icon(
-                            imageVector = Icons.Strava.Logo,
-                            contentDescription = activity.stravaId.toString(),
-                            tint = Color.Unspecified,
-                            modifier = Modifier.size(20.dp),
-                        )
+                    Column(
+                        horizontalAlignment = Alignment.End,
+                        modifier = if (activity.stravaId == null && activity.distance != null) {
+                            Modifier.alignBy(LastBaseline)
+                        } else {
+                            Modifier
+                        }
+                    ) {
+                        activity.stravaId?.let {
+                            Icon(
+                                imageVector = Icons.Strava.Logo,
+                                contentDescription = activity.stravaId.toString(),
+                                tint = Color.Unspecified,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                        activity.distance?.let {
+                            Text(
+                                text = "${Formatter.distance(it)} km",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
+                                softWrap = false
+                            )
+                        }
                     }
                 }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier
-                        .padding(top = 4.dp)
-                        .fillMaxWidth()
                 ) {
                     activity.effort?.let {
                         Row(horizontalArrangement = Arrangement.spacedBy(1.dp)) {
@@ -173,14 +194,6 @@ fun ActivityCard(
                             tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
                         )
                     }
-                    Spacer(modifier = Modifier.weight(1f))
-                    activity.distance?.let {
-                        Text(
-                            text = "${Formatter.distance(it)} km",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
-                        )
-                    }
                 }
             }
 
@@ -195,12 +208,25 @@ class PreviewActivity: PreviewParameterProvider<Activity> {
             name = "Morning run",
             type = ActivityType.Running,
             eventType = EventType.Training,
-            distance = 1234.5,
-            trainingEffect = "Base",
+            distance = 1212.5,
+            trainingEffect = "anaerobic capacity",
             date = LocalDateTime.of(2025, 1, 2, 3, 4),
             workoutId = 42,
-            feel = 50f,
-            effort = 70f,
+            feel = 100f,
+            effort = 100f,
             stravaId = 99,
-    ))
+        ),
+        Activity(
+            id = 1,
+            name = "Morning run",
+            type = ActivityType.Running,
+            eventType = EventType.Training,
+            distance = 1212.5,
+            trainingEffect = "anaerobic capacity",
+            date = LocalDateTime.of(2025, 1, 2, 3, 4),
+            workoutId = 42,
+            feel = 100f,
+            effort = 100f,
+        )
+    )
 }
