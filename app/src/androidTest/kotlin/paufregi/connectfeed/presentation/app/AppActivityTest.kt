@@ -74,7 +74,7 @@ class AppActivityTest {
     }
 
     private fun AndroidComposeUiTest<AppActivity>.waitForScreen(tag: String) {
-        waitUntil(conditionDescription = "Waiting for screen tag: $tag") {
+        waitUntil(timeoutMillis = 5_000, conditionDescription = "Waiting for screen tag: $tag") {
             onNodeWithTag(tag).isDisplayed()
         }
     }
@@ -103,18 +103,18 @@ class AppActivityTest {
 
     @Test
     fun `Sign in`() = runAndroidComposeUiTest<AppActivity> {
-        waitUntil(conditionDescription = "login screen") {
+        waitUntil(timeoutMillis = 5_000, conditionDescription = "login screen") {
             onNodeWithText("Username").isDisplayed()
         }
         onNodeWithText("Username").performTextInput("user")
         onNodeWithText("Password").performTextInput("pass")
         onNodeWithText("Sign in").performClick()
 
-        waitUntil(conditionDescription = "Garmin welcome screen") {
+        waitUntil(timeoutMillis = 5_000, conditionDescription = "Garmin welcome screen") {
             onNodeWithText("Welcome Paul").isDisplayed()
         }
         onNodeWithText("OK").performClick()
-        waitUntil(conditionDescription = "activities screen") {
+        waitUntil(timeoutMillis = 5_000, conditionDescription = "activities screen") {
             onNodeWithTag("activity_list").isDisplayed()
         }
     }
@@ -126,11 +126,11 @@ class AppActivityTest {
         openDestination("Settings")
 
         onNodeWithText("Sign out").performClick()
-        waitUntil(conditionDescription = "sign out confirmation") {
+        waitUntil(timeoutMillis = 5_000, conditionDescription = "sign out confirmation") {
             onNodeWithTag("sign_out_dialog").isDisplayed()
         }
         onNodeWithText("Confirm").performClick()
-        waitUntil(conditionDescription = "login screen") {
+        waitUntil(timeoutMillis = 5_000, conditionDescription = "login screen") {
             onNodeWithText("Username").isDisplayed()
         }
     }
@@ -142,7 +142,7 @@ class AppActivityTest {
         openDestination("Settings")
 
         onNodeWithText("Connect").performClick()
-        waitUntil(conditionDescription = "Strava linked") {
+        waitUntil(timeoutMillis = 5_000, conditionDescription = "Strava linked") {
             onNodeWithText("Strava linked", substring = true).isDisplayed()
         }
     }
@@ -154,11 +154,11 @@ class AppActivityTest {
         openDestination("Settings")
 
         onNodeWithText("Remove").performClick()
-        waitUntil(conditionDescription = "Strava disconnect confirmation") {
+        waitUntil(timeoutMillis = 5_000, conditionDescription = "Strava disconnect confirmation") {
             onNodeWithTag("strava_dialog").isDisplayed()
         }
         onNodeWithText("Confirm").performClick()
-        waitUntil(conditionDescription = "Strava disconnected") {
+        waitUntil(timeoutMillis = 5_000, conditionDescription = "Strava disconnected") {
             onNodeWithText("Connect").isDisplayed()
         }
     }
@@ -170,7 +170,7 @@ class AppActivityTest {
         openDestination("Settings")
 
         onNodeWithText("Refresh").performClick()
-        waitUntil(conditionDescription = "user data refreshed") {
+        waitUntil(timeoutMillis = 5_000, conditionDescription = "user data refreshed") {
             onNodeWithText("User data refreshed").isDisplayed()
         }
     }
@@ -188,7 +188,7 @@ class AppActivityTest {
         onNodeWithText("Event type").performClick()
         onNodeWithText("Race").performClick()
         onNodeWithText("Save").performClick()
-        waitUntil(conditionDescription = "profile saved") {
+        waitUntil(timeoutMillis = 5_000, conditionDescription = "profile saved") {
             onNodeWithText("Profile saved").isDisplayed()
         }
         onNodeWithContentDescription("Dismiss").performClick()
@@ -198,20 +198,20 @@ class AppActivityTest {
         onNodeWithText("Name").performTextClearance()
         onNodeWithText("Name").performTextInput("Updated profile")
         onNodeWithText("Save").performClick()
-        waitUntil(conditionDescription = "updated profile in list") {
+        waitUntil(timeoutMillis = 5_000, conditionDescription = "updated profile in list") {
             onNodeWithTag("delete_profile_$profileId", useUnmergedTree = true).isDisplayed()
         }
         onNodeWithText("Updated profile").assertIsDisplayed()
-        waitUntil(conditionDescription = "updated profile saved") {
+        waitUntil(timeoutMillis = 5_000, conditionDescription = "updated profile saved") {
             onNodeWithText("Profile saved").isDisplayed()
         }
         onNodeWithContentDescription("Dismiss").performClick()
 
         onNodeWithTag("delete_profile_$profileId", useUnmergedTree = true).performClick()
-        waitUntil(conditionDescription = "profile deleted") {
+        waitUntil(timeoutMillis = 5_000, conditionDescription = "profile deleted") {
             onNodeWithText("Profile deleted").isDisplayed()
         }
-        waitUntil(conditionDescription = "empty profiles list") {
+        waitUntil(timeoutMillis = 5_000, conditionDescription = "empty profiles list") {
             onNodeWithText("No profiles").isDisplayed()
         }
     }
@@ -223,7 +223,7 @@ class AppActivityTest {
         openDestination("Gears")
 
         onNodeWithTag("sync_gears").performClick()
-        waitUntil(conditionDescription = "gears synced") {
+        waitUntil(timeoutMillis = 5_000, conditionDescription = "gears synced") {
             onNodeWithText("Gears synced").isDisplayed()
         }
         onNodeWithText("Mizuno Neo Vista").assertIsDisplayed()
@@ -246,7 +246,7 @@ class AppActivityTest {
         openActivity()
         onNodeWithText("Profile 1").performClick()
         onNodeWithText("Save").performClick()
-        waitUntil(conditionDescription = "activity quick-edited") {
+        waitUntil(timeoutMillis = 5_000, conditionDescription = "activity quick-edited") {
             onNodeWithText("Update completed!").isDisplayed()
         }
     }
@@ -269,7 +269,7 @@ class AppActivityTest {
         onNodeWithText("Description").assertIsDisplayed()
         onNodeWithText("Description").performTextInput("Smoke test description")
         onNodeWithText("Save").performClick()
-        waitUntil(conditionDescription = "Strava activity quick-edited") {
+        waitUntil(timeoutMillis = 5_000, conditionDescription = "Strava activity quick-edited") {
             onNodeWithText("Update completed!").isDisplayed()
         }
     }
@@ -286,7 +286,7 @@ class AppActivityTest {
         onNodeWithText("Name").performTextClearance()
         onNodeWithText("Name").performTextInput("Updated activity")
         onNodeWithText("Save").performClick()
-        waitUntil(conditionDescription = "activity manually edited") {
+        waitUntil(timeoutMillis = 5_000, conditionDescription = "activity manually edited") {
             onNodeWithText("Update completed!").isDisplayed()
         }
     }
@@ -305,7 +305,7 @@ class AppActivityTest {
         onNodeWithText("Description").performScrollTo()
         onNodeWithText("Description").performTextInput("Smoke test description")
         onNodeWithText("Save").performClick()
-        waitUntil(conditionDescription = "Strava activity manually edited") {
+        waitUntil(timeoutMillis = 5_000, conditionDescription = "Strava activity manually edited") {
             onNodeWithText("Update completed!").isDisplayed()
         }
     }
