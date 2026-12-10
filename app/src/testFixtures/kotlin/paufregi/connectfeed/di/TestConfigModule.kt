@@ -9,6 +9,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dagger.hilt.testing.TestInstallIn
 import paufregi.connectfeed.connectPort
+import paufregi.connectfeed.data.api.renpho.RenphoAuth
 import paufregi.connectfeed.garminAuthPort
 import paufregi.connectfeed.garminSSOPort
 import paufregi.connectfeed.githubPort
@@ -81,6 +82,31 @@ object TestConfigModule {
 
     @Provides
     @Singleton
+    @Named("RenphoEncryptionSecret")
+    fun provideRenphoEncryptionSecret(): String = "0123456789abcdef"
+
+    @Provides
+    @Singleton
+    @Named("RenphoAuthUrl")
+    fun provideRenphoAuthUrl(): String = "https://localhost/"
+
+    @Provides
+    @Singleton
+    @Named("RenphoUrl")
+    fun provideRenphoUrl(): String = "https://localhost/"
+
+    @Provides
+    @Singleton
+    @Named("RenphoAppVersion")
+    fun provideRenphoAppVersion(): String = RenphoAuth.APP_VERSION
+
+    @Provides
+    @Singleton
+    @Named("RenphoPlatform")
+    fun provideRenphoPlatform(): String = RenphoAuth.PLATFORM
+
+    @Provides
+    @Singleton
     @Named("MasterKey")
     fun provideMasterKey(): String = "connect_feed_key"
 
@@ -95,4 +121,3 @@ object TestConfigModule {
     fun provideDataStoreDirectory(@ApplicationContext context: Context): File =
         File(context.cacheDir, "test/datastore").also { it.mkdirs() }
 }
-

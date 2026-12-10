@@ -21,6 +21,7 @@ import paufregi.connectfeed.data.api.garmin.GarminAuth
 import paufregi.connectfeed.data.api.garmin.GarminSSO
 import paufregi.connectfeed.data.api.garmin.models.CSRF
 import paufregi.connectfeed.data.api.garmin.models.Ticket
+import paufregi.connectfeed.data.api.renpho.RenphoAuth
 import paufregi.connectfeed.data.api.strava.StravaAuth
 import paufregi.connectfeed.data.datastore.AuthStore
 import paufregi.connectfeed.stravaAuthToken
@@ -36,7 +37,10 @@ class AuthRepositoryTest {
 
     @Before
     fun setup(){
-        repo = AuthRepository(garminSSO, garminAuth, stravaAuth, datastore)
+        repo = AuthRepository(
+            garminSSO, garminAuth, stravaAuth, datastore,
+            { mockk<RenphoAuth>() }, "test-version", "test-platform",
+        )
     }
 
     @After

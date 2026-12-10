@@ -7,6 +7,7 @@ import kotlinx.serialization.json.Json
 import org.junit.Test
 import paufregi.connectfeed.core.models.User
 import paufregi.connectfeed.data.datastore.models.Auth
+import paufregi.connectfeed.data.api.renpho.models.AuthTokenDto as RenphoAuthToken
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import kotlin.time.Instant
@@ -33,7 +34,8 @@ class AuthSerializerTest {
     private val auth = Auth(
         user = user,
         garminToken = garminToken,
-        stravaToken = stravaToken
+        stravaToken = stravaToken,
+        renphoToken = RenphoAuthToken("session", 123, 1900000000000, 1700000000000),
     )
 
     @Test
@@ -61,5 +63,18 @@ class AuthSerializerTest {
         val result = AuthSerializer.readFrom(ByteArrayInputStream("not valid json".toByteArray(Charsets.UTF_8)))
 
         assertThat(result).isEqualTo(AuthSerializer.defaultValue)
+    }
+
+    @Test
+    fun `Existing auth without Renpho token remains readable`() = runTest {
+        val legacyAuth = auth.copy(renphoToken = null)
+        val legacyJson = json.encodeToString(Auth.serializer(), legacyAuth)
+            .replace(",\"renphoToken\":null", "")
+
+        val result = AuthSerializer.readFrom(ByteArrayInputStream(legacyJson.toByteArray()))
+
+        assertThat(result).isEqualTo(legacyAuth)
+        assertThat(result.garminToken).isEqualTo(garminToken)
+        assertThat(result.stravaToken).isEqualTo(stravaToken)
     }
 }

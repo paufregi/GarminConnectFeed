@@ -8,6 +8,9 @@ import paufregi.connectfeed.data.api.garmin.GarminAuth
 import paufregi.connectfeed.data.api.garmin.GarminConnect
 import paufregi.connectfeed.data.api.garmin.GarminSSO
 import paufregi.connectfeed.data.api.github.Github
+import paufregi.connectfeed.data.api.renpho.Renpho
+import paufregi.connectfeed.data.api.renpho.RenphoAuth
+import paufregi.connectfeed.data.api.renpho.interceptors.EncryptionInterceptor
 import paufregi.connectfeed.data.api.strava.Strava
 import paufregi.connectfeed.data.api.strava.StravaAuth
 import paufregi.connectfeed.data.api.strava.interceptors.AuthInterceptor
@@ -56,4 +59,18 @@ object NetworkModule {
     fun provideGithub(
         @Named("GithubUrl") url: String,
     ): Github = Github.client(url)
+
+    @Provides
+    @Singleton
+    fun provideRenphoAuth(
+        interceptor: EncryptionInterceptor,
+        @Named("RenphoAuthUrl") url: String,
+    ): RenphoAuth = RenphoAuth.client(interceptor, url)
+
+    @Provides
+    @Singleton
+    fun provideRenpho(
+        interceptor: EncryptionInterceptor,
+        @Named("RenphoUrl") url: String,
+    ): Renpho = Renpho.client(interceptor, url)
 }

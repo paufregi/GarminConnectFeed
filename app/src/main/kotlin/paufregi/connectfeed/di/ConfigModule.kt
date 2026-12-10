@@ -13,6 +13,8 @@ import paufregi.connectfeed.data.api.garmin.GarminAuth
 import paufregi.connectfeed.data.api.garmin.GarminConnect
 import paufregi.connectfeed.data.api.garmin.GarminSSO
 import paufregi.connectfeed.data.api.github.Github
+import paufregi.connectfeed.data.api.renpho.Renpho
+import paufregi.connectfeed.data.api.renpho.RenphoAuth
 import paufregi.connectfeed.data.api.strava.Strava
 import paufregi.connectfeed.data.api.strava.StravaAuth
 import java.io.File
@@ -86,6 +88,31 @@ object ConfigModule {
 
     @Provides
     @Singleton
+    @Named("RenphoEncryptionSecret")
+    fun provideRenphoEncryptionSecret(): String = BuildConfig.RENPHO_ENCRYPTION_SECRET
+
+    @Provides
+    @Singleton
+    @Named("RenphoAuthUrl")
+    fun provideRenphoAuthUrl(): String = RenphoAuth.BASE_URL
+
+    @Provides
+    @Singleton
+    @Named("RenphoUrl")
+    fun provideRenphoUrl(): String = Renpho.BASE_URL
+
+    @Provides
+    @Singleton
+    @Named("RenphoAppVersion")
+    fun provideRenphoAppVersion(): String = RenphoAuth.APP_VERSION
+
+    @Provides
+    @Singleton
+    @Named("RenphoPlatform")
+    fun provideRenphoPlatform(): String = RenphoAuth.PLATFORM
+
+    @Provides
+    @Singleton
     @Named("MasterKey")
     fun provideMasterKey(): String = "connect_feed_key"
 
@@ -100,4 +127,3 @@ object ConfigModule {
     fun provideDataStoreDirectory(@ApplicationContext context: Context): File =
         File(context.filesDir, "datastore").also { it.mkdirs() }
 }
-

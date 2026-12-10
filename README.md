@@ -24,6 +24,50 @@ Additionally, ConnectFeed provides a user-friendly way to update Garmin and Stra
 ./gradlew build
 ```
 
+### Renpho API configuration
+
+Set `renpho.encryption_secret` in the ignored root `local.properties` file to
+the Renpho `EncryptionSecret` from the
+[reference configuration](https://github.com/forkerer/RenphoGarminSync-CLI/blob/HEAD/RenphoGarminSync.Console/config.json).
+Do not commit the value. It is exposed as `BuildConfig.RENPHO_ENCRYPTION_SECRET`;
+this keeps it out of source control, but does not hide it in the APK.
+Constructing a Renpho client without a valid AES key fails explicitly.
+
+The API layer provides separate `RenphoAuth` (login and token expiry) and
+`Renpho` (device counts, family members, and paginated measurements) Retrofit
+interfaces. A shared interceptor handles Renpho's encrypted JSON protocol.
+Pass the token and user ID explicitly to authenticated calls; measurements also
+require user IDs and a table name from the device-count response.
+HTTP results use Retrofit `Response`; successful HTTP responses retain Renpho's
+`code`, `msg`, and decrypted typed `data` (`isSuccessful` means code `101`).
+Non-2xx response bodies are preserved unchanged. Invalid encrypted responses
+raise an IO error.
+
+### Renpho repository workflow
+
+`AuthRepository.renphoLogin(email, password, areaCode = "US")` logs in, validates
+the token's expiry, and saves the token, account user ID, and expiry in the
+encrypted `AuthStore`. Passwords are not stored. `getRenphoToken()` exposes the
+stored session flow; `clearRenphoToken()` disconnects only Renpho.
+
+After login, `RenphoRepository.getLatestWeight()` returns
+`Result<BodyScaleDto?>` for the logged-in user. It discovers their scale tables,
+reads all pages (the API does not document sorting), and selects the greatest
+`timeStamp`. An empty result is `Result.success(null)`; HTTP, Renpho application,
+invalid measurement, and storage/network errors are failures, not empty results.
+The DTO retains the API's weight unit and optional body-composition values;
+no units are converted or missing composition values fabricated.
+
+For family members or a specific scale table, use `getUsers()` and
+`getScales(userId)` to discover selections, then call
+`getLatestWeight(userId = selectedUserId, tableName = selectedTableName)`.
+Omitting the table checks all scale tables belonging to the selected user.
+Selections are supplied per call, not persisted. Scale tables group measurement
+data; they are not necessarily individual physical devices.
+
+Expired or server-rejected sessions return a failure requiring another login;
+there is no automatic reauthentication, UI, or sync behavior.
+
 ### Running Tests
 
 #### Unit Tests

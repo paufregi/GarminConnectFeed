@@ -17,6 +17,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import paufregi.connectfeed.core.models.User
+import paufregi.connectfeed.data.api.renpho.models.AuthTokenDto as RenphoAuthToken
 import javax.inject.Inject
 import kotlin.time.Instant
 import paufregi.connectfeed.data.api.garmin.models.AuthTokenDto as GarminAuthToken
@@ -42,6 +43,28 @@ class AuthStoreTest {
     @After
     fun tearDown(): Unit = runBlocking {
         dataStore.clear()
+    }
+
+    @Test
+    fun `Save retrieve and clear Renpho session without clearing other accounts`() = runTest {
+        val user = User(1, "Test", "avatar")
+        val token = RenphoAuthToken("session", 123, 1900000000000, 1700000000000)
+        dataStore.saveUser(user)
+
+        dataStore.renphoToken.test {
+            assertThat(awaitItem()).isNull()
+            dataStore.saveRenphoToken(token)
+            assertThat(awaitItem()).isEqualTo(token)
+            dataStore.clearRenphoToken()
+            assertThat(awaitItem()).isNull()
+            assertThat(dataStore.user.first()).isEqualTo(user)
+            dataStore.saveRenphoToken(token)
+            assertThat(awaitItem()).isEqualTo(token)
+            dataStore.clear()
+            assertThat(awaitItem()).isNull()
+            assertThat(dataStore.user.first()).isNull()
+            cancelAndIgnoreRemainingEvents()
+        }
     }
 
     @Test
