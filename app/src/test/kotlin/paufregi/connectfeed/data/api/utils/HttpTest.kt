@@ -2,6 +2,7 @@ package paufregi.connectfeed.data.api.utils
 
 import com.google.common.truth.Truth.assertThat
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.junit.Test
 
 class HttpTest {
@@ -24,5 +25,21 @@ class HttpTest {
         assertThat(result.message).isEqualTo("Auth failed")
         assertThat(result.body.string()).isEqualTo("reason")
         assertThat(result.request).isEqualTo(request)
+    }
+
+    @Test
+    fun `Raw body bytes`() {
+        val body = """{"name":"test"}"""
+        val requestWithBody = Request.Builder()
+            .url("http://test/")
+            .post(body.toRequestBody())
+            .build()
+
+        assertThat(requestWithBody.rawBodyBytes()).isEqualTo(body.toByteArray())
+    }
+
+    @Test
+    fun `Raw body bytes - empty`() {
+        assertThat(request.rawBodyBytes()).isEqualTo(byteArrayOf())
     }
 }
