@@ -11,10 +11,7 @@ class RenphoCrypto @Inject constructor(
 ) {
     private val transformation = "AES/ECB/PKCS5Padding"
 
-    fun encrypt(content: String): String =
-        encrypt(content.toByteArray(Charsets.UTF_8), secretKey)
-
-    fun encrypt(content: ByteArray, secretKey: String): String =
+    fun encrypt(content: ByteArray): String =
         Base64.getEncoder().encodeToString(cipher(Cipher.ENCRYPT_MODE).doFinal(content))
 
     fun decrypt(encryptedContent: String): String {

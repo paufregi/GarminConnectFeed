@@ -12,7 +12,7 @@ class RenphoCryptoTest {
 
         val crypto = RenphoCrypto(secret)
 
-        val encrypted = crypto.encrypt(content)
+        val encrypted = crypto.encrypt(content.toByteArray(Charsets.UTF_8))
         val decrypted = crypto.decrypt(encrypted)
 
         assertThat(encrypted).isNotEqualTo(content)
