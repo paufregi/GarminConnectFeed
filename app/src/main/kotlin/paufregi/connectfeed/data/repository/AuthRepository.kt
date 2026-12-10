@@ -11,6 +11,7 @@ import paufregi.connectfeed.data.datastore.AuthStore
 import javax.inject.Inject
 import javax.inject.Singleton
 import paufregi.connectfeed.data.api.garmin.models.AuthTokenDto as GarminAuthToken
+import paufregi.connectfeed.data.api.renpho.models.AuthTokenDto as RenphoAuthToken
 import paufregi.connectfeed.data.api.strava.models.AuthTokenDto as StravaAuthToken
 
 @Singleton
@@ -59,6 +60,13 @@ class AuthRepository @Inject constructor(
     suspend fun saveStravaToken(token: StravaAuthToken) = authStore.saveStravaToken(token)
 
     suspend fun clearStravaToken() = authStore.clearStravaToken()
+
+    // RENPHO
+    fun getRenphoToken() = authStore.renphoToken
+
+    suspend fun saveRenphoToken(token: RenphoAuthToken) = authStore.saveRenphoToken(token)
+
+    suspend fun clearRenphoToken() = authStore.clearRenphoToken()
 
     // CLEAN UP
     suspend fun clear() = authStore.clear()
