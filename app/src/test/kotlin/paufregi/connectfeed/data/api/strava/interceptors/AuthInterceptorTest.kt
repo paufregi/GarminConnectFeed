@@ -41,12 +41,13 @@ class AuthInterceptorTest {
 
     interface TestApi {
         @GET("/test")
-        suspend fun test(): Response<Unit>
+        suspend fun test(
+
+        ): Response<Unit>
     }
 
     @Before
     fun setup() {
-
         auth = AuthInterceptor(authRepo, clientId, clientSecret)
         server.enqueue(200)
         api = Retrofit.Builder()
