@@ -14,7 +14,7 @@ import retrofit2.http.POST
 interface StravaAuth {
 
     @FormUrlEncoded
-    @POST("api/v3/oauth/token")
+    @POST("oauth/token")
     @Headers("Content-Type: application/x-www-form-urlencoded")
     suspend fun exchange(
         @Field("client_id") clientId: String,
@@ -24,7 +24,7 @@ interface StravaAuth {
     ): Response<AuthTokenDto>
 
     @FormUrlEncoded
-    @POST("api/v3/oauth/token")
+    @POST("oauth/token")
     @Headers("Content-Type: application/x-www-form-urlencoded")
     suspend fun refresh(
         @Field("client_id") clientId: String,
@@ -40,7 +40,7 @@ interface StravaAuth {
     ): Response<Unit>
 
     companion object {
-        const val BASE_URL = "https://www.strava.com"
+        const val BASE_URL = "https://www.strava.com/api/v3/"
 
         val json = Json {
             ignoreUnknownKeys = true
