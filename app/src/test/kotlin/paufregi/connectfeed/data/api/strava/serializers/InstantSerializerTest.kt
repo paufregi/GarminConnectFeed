@@ -19,7 +19,7 @@ class InstantSerializerTest {
     }
 
     @Test
-    fun `Deserialize JSON to AuthToken`() {
+    fun `Deserialize JSON to Instant`() {
         val res = json.decodeFromString(InstantSerializer, instant.toEpochMilliseconds().toString())
 
         assertThat(res).isEqualTo(instant)
