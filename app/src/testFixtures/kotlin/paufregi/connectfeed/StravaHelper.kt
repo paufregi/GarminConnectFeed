@@ -27,7 +27,7 @@ val stravaAuthTokenJson = """
         "refresh_token": "${stravaAuthToken.refreshToken}",
         "access_token": "${stravaAuthToken.accessToken}",
         "athlete": {
-            "id" : 1,
+            "id" : ${athlete.id},
             "username" : "paufregi",
             "firstname" : "Paul",
             "lastname" : "Test",
@@ -44,7 +44,7 @@ val stravaRefreshTokenJson = """
         "refresh_token": "${stravaRefreshedAuthToken.refreshToken}",
         "access_token": "${stravaRefreshedAuthToken.accessToken}",
         "athlete": {
-            "id" : 1,
+            "id" : ${athlete.id},
             "username" : "paufregi",
             "firstname" : "Paul",
             "lastname" : "Test",
@@ -61,7 +61,7 @@ val stravaDeauthorizationJson = """
 
 val stravaAthlete = """
     {
-      "id" : 1,
+      "id" : ${athlete.id},
       "username" : "paufregi",
       "resource_state" : 3,
       "firstname" : "Paul",
@@ -108,7 +108,7 @@ val stravaActivitiesJson = """
     [ {
       "resource_state" : 2,
       "athlete" : {
-        "id" : 134815,
+        "id" : ${athlete.id},
         "resource_state" : 1
       },
       "name" : "Happy Friday",
@@ -166,7 +166,7 @@ val stravaActivitiesJson = """
     }, {
       "resource_state" : 2,
       "athlete" : {
-        "id" : 167560,
+        "id" : ${athlete.id},
         "resource_state" : 1
       },
       "name" : "Bondcliff",
@@ -226,7 +226,7 @@ val stravaActivitiesJson = """
 
 val stravaDetailedAthlete = """
     {    
-      "id" : 1,
+      "id" : ${athlete.id},
       "username" : "paufregi"
       "firstname" : "Paul",
       "lastname" : "Test",
