@@ -8,7 +8,7 @@ class RenphoCryptoTest {
     @Test
     fun `encrypt then decrypt returns original content`() {
         val content = """{"foo":"bar","num":42}"""
-        val secret = "secret"
+        val secret = "1234567890abcdef"
 
         val crypto = RenphoCrypto(secret)
 
