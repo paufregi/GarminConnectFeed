@@ -18,17 +18,26 @@ import paufregi.connectfeed.data.datastore.serializers.AuthSerializer
 import java.io.File
 import javax.inject.Inject
 import paufregi.connectfeed.data.api.garmin.models.AuthTokenDto as GarminAuthToken
+import paufregi.connectfeed.data.api.renpho.models.TokenTimeDto as RenphoAuthToken
 import paufregi.connectfeed.data.api.strava.models.AuthTokenDto as StravaAuthToken
 
 class AuthStore @Inject constructor(private val store: DataStore<Auth>) {
 
     val user = store.data.map { it.user }
+    val renphoUser = store.data.map { it.renphoUser }
     val garminToken = store.data.map { it.garminToken }
     val stravaToken = store.data.map { it.stravaToken }
+    val renphoToken = store.data.map { it.renphoToken }
 
     suspend fun saveUser(user: User) {
         store.updateData {
             it.copy(user = user)
+        }
+    }
+
+    suspend fun saveRenphoUser(user: Long) {
+        store.updateData {
+            it.copy(renphoUser = user)
         }
     }
 
@@ -44,9 +53,21 @@ class AuthStore @Inject constructor(private val store: DataStore<Auth>) {
         }
     }
 
+    suspend fun saveRenphoToken(token: RenphoAuthToken) {
+        store.updateData {
+            it.copy(renphoToken = token)
+        }
+    }
+
     suspend fun clearStravaToken() {
         store.updateData {
             it.copy(stravaToken = null)
+        }
+    }
+
+    suspend fun clearRenpho() {
+        store.updateData {
+            it.copy(renphoUser = null, renphoToken = null)
         }
     }
 
