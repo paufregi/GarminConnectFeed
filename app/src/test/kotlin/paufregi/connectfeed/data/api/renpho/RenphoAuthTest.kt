@@ -1,11 +1,16 @@
 package paufregi.connectfeed.data.api.renpho
 
 import com.google.common.truth.Truth.assertThat
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.slot
 import kotlinx.coroutines.test.runTest
+import okhttp3.Interceptor
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import paufregi.connectfeed.MockServer
+import paufregi.connectfeed.data.api.renpho.interceptor.EncryptionInterceptor
 import paufregi.connectfeed.data.api.renpho.models.LoginRequestDto
 import paufregi.connectfeed.data.api.renpho.models.LoginResponseDto
 import paufregi.connectfeed.data.api.renpho.models.TokenTimeDto
@@ -18,10 +23,18 @@ class RenphoAuthTest {
 
     @JvmField @Rule val server = MockServer()
     private lateinit var api: RenphoAuth
+    private val interceptor = mockk<EncryptionInterceptor>()
+
+    val chain = slot<Interceptor.Chain>()
 
     @Before
     fun setup() {
-        api = RenphoAuth.client(server.url("/").toString())
+        api = RenphoAuth.client(interceptor, server.url("/").toString())
+        every {
+            interceptor.intercept(capture(chain))
+        } answers {
+            chain.captured.proceed(chain.captured.request())
+        }
     }
 
     @Test

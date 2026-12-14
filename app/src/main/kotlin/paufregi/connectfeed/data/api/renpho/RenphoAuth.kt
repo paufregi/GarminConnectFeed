@@ -35,15 +35,7 @@ interface RenphoAuth {
             explicitNulls = false
         }
 
-        fun client(url: String): RenphoAuth {
-            return Retrofit.Builder()
-                .baseUrl(url)
-                .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-                .build()
-                .create(RenphoAuth::class.java)
-        }
-
-        fun client(url: String, encryptionInterceptor: EncryptionInterceptor): RenphoAuth {
+        fun client(encryptionInterceptor: EncryptionInterceptor, url: String): RenphoAuth {
             return Retrofit.Builder()
                 .baseUrl(url)
                 .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
