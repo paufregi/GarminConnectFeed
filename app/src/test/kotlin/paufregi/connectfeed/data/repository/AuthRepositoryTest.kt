@@ -21,10 +21,14 @@ import paufregi.connectfeed.data.api.garmin.GarminAuth
 import paufregi.connectfeed.data.api.garmin.GarminSSO
 import paufregi.connectfeed.data.api.garmin.models.CSRF
 import paufregi.connectfeed.data.api.garmin.models.Ticket
+import paufregi.connectfeed.data.api.renpho.RenphoAuth
+import paufregi.connectfeed.data.api.renpho.models.LoginResponseDto
+import paufregi.connectfeed.data.api.renpho.models.TokenTimeDto
 import paufregi.connectfeed.data.api.strava.StravaAuth
 import paufregi.connectfeed.data.datastore.AuthStore
 import paufregi.connectfeed.stravaAuthToken
 import retrofit2.Response
+import kotlin.time.Instant
 
 class AuthRepositoryTest {
 
@@ -32,16 +36,17 @@ class AuthRepositoryTest {
     private val garminSSO = mockk<GarminSSO>()
     private val garminAuth = mockk<GarminAuth>()
     private val stravaAuth = mockk<StravaAuth>()
+    private val renphoAuth = mockk<RenphoAuth>()
     private val datastore = mockk<AuthStore>()
 
     @Before
     fun setup(){
-        repo = AuthRepository(garminSSO, garminAuth, stravaAuth, datastore)
+        repo = AuthRepository(garminSSO, garminAuth, stravaAuth, renphoAuth, datastore)
     }
 
     @After
     fun tearDown(){
-        confirmVerified(garminSSO, garminAuth, stravaAuth, datastore)
+        confirmVerified(garminSSO, garminAuth, stravaAuth, renphoAuth, datastore)
         clearAllMocks()
     }
 
@@ -237,6 +242,138 @@ class AuthRepositoryTest {
         repo.clearStravaToken()
 
         coVerify { datastore.clearStravaToken() }
+    }
+
+    @Test
+    fun `Renpho login - success`() = runTest {
+        val response = LoginResponseDto(
+            login = LoginResponseDto.LoginUserDto(id = 1L, token = "renpho-token")
+        )
+        coEvery { renphoAuth.login(any()) } returns Response.success(response)
+
+        val res = repo.renphoLogin("user@example.com", "password123")
+
+        assertThat(res.isSuccess).isTrue()
+        assertThat(res.getOrNull()).isEqualTo(response)
+        coVerify {
+            renphoAuth.login(match {
+                it.login.email == "user@example.com" &&
+                    it.login.password == "password123"
+            })
+        }
+    }
+
+    @Test
+    fun `Renpho login - failure`() = runTest {
+        coEvery { renphoAuth.login(any()) } returns Response.error(
+            401,
+            "renpho login failed".toResponseBody("text/plain; charset=UTF-8".toMediaType())
+        )
+
+        val res = repo.renphoLogin("user@example.com", "wrong-password")
+
+        assertThat(res.isSuccess).isFalse()
+        assertThat(res.exceptionOrNull()?.message).contains("renpho login failed")
+        coVerify {
+            renphoAuth.login(match {
+                it.login.email == "user@example.com" &&
+                    it.login.password == "wrong-password"
+            })
+        }
+    }
+
+    @Test
+    fun `Renpho token time - success`() = runTest {
+        val tokenTime = TokenTimeDto(
+            userId = 101L,
+            token = "renpho-token",
+            issuedAt = Instant.parse("2025-01-03T01:00:00Z"),
+            expiresAt = Instant.parse("2025-01-03T02:00:00Z"),
+        )
+        coEvery { renphoAuth.getTokenTime(any(), any(), any()) } returns Response.success(tokenTime)
+
+        val res = repo.getTimeToken(101L, "renpho-token")
+
+        assertThat(res.isSuccess).isTrue()
+        assertThat(res.getOrNull()).isEqualTo(tokenTime)
+        coVerify { renphoAuth.getTokenTime(token = "renpho-token", userId = 101L) }
+    }
+
+    @Test
+    fun `Renpho token time - failure`() = runTest {
+        coEvery { renphoAuth.getTokenTime(any(), any(), any()) } returns Response.error(
+            403,
+            "invalid renpho token".toResponseBody("text/plain; charset=UTF-8".toMediaType())
+        )
+
+        val res = repo.getTimeToken(101L, "invalid-token")
+
+        assertThat(res.isSuccess).isFalse()
+        assertThat(res.exceptionOrNull()?.message).contains("invalid renpho token")
+        coVerify { renphoAuth.getTokenTime(token = "invalid-token", userId = 101L) }
+    }
+
+    @Test
+    fun `Get Renpho token`() = runTest {
+        val tokenTime = TokenTimeDto(
+            userId = 101L,
+            token = "renpho-token",
+            issuedAt = Instant.parse("2025-01-03T01:00:00Z"),
+            expiresAt = Instant.parse("2025-01-03T02:00:00Z"),
+        )
+        every { datastore.renphoToken } returns flowOf(tokenTime)
+
+        repo.getRenphoToken().test {
+            assertThat(awaitItem()).isEqualTo(tokenTime)
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        verify { datastore.renphoToken }
+    }
+
+    @Test
+    fun `Get Renpho user`() = runTest {
+        every { datastore.renphoUser } returns flowOf(101L)
+
+        repo.getRenphoUser().test {
+            assertThat(awaitItem()).isEqualTo(101L)
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        verify { datastore.renphoUser }
+    }
+
+    @Test
+    fun `Save Renpho token`() = runTest {
+        val tokenTime = TokenTimeDto(
+            userId = 101L,
+            token = "renpho-token",
+            issuedAt = Instant.parse("2025-01-03T01:00:00Z"),
+            expiresAt = Instant.parse("2025-01-03T02:00:00Z"),
+        )
+        coEvery { datastore.saveRenphoToken(any()) } returns Unit
+
+        repo.saveRenphoToken(tokenTime)
+
+        coVerify { datastore.saveRenphoToken(tokenTime) }
+    }
+
+    @Test
+    fun `Save Renpho user`() = runTest {
+        coEvery { datastore.saveRenphoUser(any()) } returns Unit
+
+        repo.saveRenphoUser(101L)
+
+        coVerify { datastore.saveRenphoUser(101L) }
+    }
+
+    @Test
+    fun `Clear Renpho`() = runTest {
+        coEvery { datastore.clearRenpho() } returns Unit
+
+        repo.clearRenpho()
+
+        coVerify { datastore.clearRenpho() }
     }
 
     @Test
