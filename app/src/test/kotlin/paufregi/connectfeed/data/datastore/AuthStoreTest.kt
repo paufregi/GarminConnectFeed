@@ -20,6 +20,7 @@ import paufregi.connectfeed.core.models.User
 import javax.inject.Inject
 import kotlin.time.Instant
 import paufregi.connectfeed.data.api.garmin.models.AuthTokenDto as GarminAuthToken
+import paufregi.connectfeed.data.api.renpho.models.TokenTimeDto as RenphoAuthToken
 import paufregi.connectfeed.data.api.strava.models.AuthTokenDto as StravaAuthToken
 
 @HiltAndroidTest
@@ -54,6 +55,23 @@ class AuthStoreTest {
             dataStore.saveUser(user1)
             assertThat(awaitItem()).isEqualTo(user1)
             dataStore.saveUser(user2)
+            assertThat(awaitItem()).isEqualTo(user2)
+            dataStore.clear()
+            assertThat(awaitItem()).isNull()
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `Save retrieve and clear Renpho user`() = runTest {
+        val user1 = 1L
+        val user2 = 2L
+
+        dataStore.renphoUser.test {
+            assertThat(awaitItem()).isNull()
+            dataStore.saveRenphoUser(user1)
+            assertThat(awaitItem()).isEqualTo(user1)
+            dataStore.saveRenphoUser(user2)
             assertThat(awaitItem()).isEqualTo(user2)
             dataStore.clear()
             assertThat(awaitItem()).isNull()
@@ -114,6 +132,33 @@ class AuthStoreTest {
     }
 
     @Test
+    fun `Save retrieve and clear Renpho token`() = runTest {
+        val token1 = RenphoAuthToken(
+            userId = 101,
+            token = "RENPHO_TOKEN_1",
+            issuedAt = Instant.parse("2025-01-01T01:00:00Z"),
+            expiresAt = Instant.parse("2025-01-01T02:00:00Z"),
+        )
+        val token2 = RenphoAuthToken(
+            userId = 102,
+            token = "RENPHO_TOKEN_2",
+            issuedAt = Instant.parse("2025-01-02T01:00:00Z"),
+            expiresAt = Instant.parse("2025-01-02T02:00:00Z"),
+        )
+
+        dataStore.renphoToken.test {
+            assertThat(awaitItem()).isNull()
+            dataStore.saveRenphoToken(token1)
+            assertThat(awaitItem()).isEqualTo(token1)
+            dataStore.saveRenphoToken(token2)
+            assertThat(awaitItem()).isEqualTo(token2)
+            dataStore.clearRenpho()
+            assertThat(awaitItem()).isNull()
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
     fun `Clear all`() = runTest {
         val user = User(1, "Paul", "url")
         val garminToken = GarminAuthToken(
@@ -127,19 +172,27 @@ class AuthStoreTest {
             refreshToken = "STRAVA_REFRESH",
             expiresAt = Instant.parse("2025-01-03T01:00:00Z")
         )
+        val renphoToken = RenphoAuthToken(
+            userId = 103,
+            token = "RENPHO_TOKEN",
+            issuedAt = Instant.parse("2025-01-03T01:00:00Z"),
+            expiresAt = Instant.parse("2025-01-03T02:00:00Z"),
+        )
 
         dataStore.saveUser(user)
         dataStore.saveGarminToken(garminToken)
         dataStore.saveStravaToken(stravaToken)
+        dataStore.saveRenphoToken(renphoToken)
         dataStore.clear()
 
         assertThat(dataStore.user.first()).isNull()
         assertThat(dataStore.garminToken.first()).isNull()
         assertThat(dataStore.stravaToken.first()).isNull()
+        assertThat(dataStore.renphoToken.first()).isNull()
     }
 
     @Test
-    fun `Clear strava only`() = runTest {
+    fun `Clear Strava only`() = runTest {
         val user = User(1, "Paul", "url")
         val garminToken = GarminAuthToken(
             accessToken = "GARMIN_ACCESS",
@@ -152,14 +205,55 @@ class AuthStoreTest {
             refreshToken = "STRAVA_REFRESH",
             expiresAt = Instant.parse("2025-01-03T01:00:00Z")
         )
+        val renphoToken = RenphoAuthToken(
+            userId = 104,
+            token = "RENPHO_TOKEN",
+            issuedAt = Instant.parse("2025-01-03T01:00:00Z"),
+            expiresAt = Instant.parse("2025-01-03T02:00:00Z"),
+        )
 
         dataStore.saveUser(user)
         dataStore.saveGarminToken(garminToken)
         dataStore.saveStravaToken(stravaToken)
+        dataStore.saveRenphoToken(renphoToken)
         dataStore.clearStravaToken()
 
         assertThat(dataStore.user.first()).isEqualTo(user)
         assertThat(dataStore.garminToken.first()).isEqualTo(garminToken)
         assertThat(dataStore.stravaToken.first()).isNull()
+        assertThat(dataStore.renphoToken.first()).isEqualTo(renphoToken)
+    }
+
+    @Test
+    fun `Clear Renpho only`() = runTest {
+        val user = User(1, "Paul", "url")
+        val garminToken = GarminAuthToken(
+            accessToken = "GARMIN_ACCESS",
+            expiresIn = 3600,
+            refreshToken = "GARMIN_REFRESH",
+            refreshTokenExpiresIn = 7200,
+        )
+        val stravaToken = StravaAuthToken(
+            accessToken = "STRAVA_ACCESS",
+            refreshToken = "STRAVA_REFRESH",
+            expiresAt = Instant.parse("2025-01-03T01:00:00Z")
+        )
+        val renphoToken = RenphoAuthToken(
+            userId = 105,
+            token = "RENPHO_TOKEN",
+            issuedAt = Instant.parse("2025-01-03T01:00:00Z"),
+            expiresAt = Instant.parse("2025-01-03T02:00:00Z"),
+        )
+
+        dataStore.saveUser(user)
+        dataStore.saveGarminToken(garminToken)
+        dataStore.saveStravaToken(stravaToken)
+        dataStore.saveRenphoToken(renphoToken)
+        dataStore.clearRenpho()
+
+        assertThat(dataStore.user.first()).isEqualTo(user)
+        assertThat(dataStore.garminToken.first()).isEqualTo(garminToken)
+        assertThat(dataStore.stravaToken.first()).isEqualTo(stravaToken)
+        assertThat(dataStore.renphoToken.first()).isNull()
     }
 }
