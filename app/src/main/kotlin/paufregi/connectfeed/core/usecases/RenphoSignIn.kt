@@ -6,7 +6,7 @@ import paufregi.connectfeed.data.api.renpho.models.TokenTimeDto
 import paufregi.connectfeed.data.repository.AuthRepository
 import javax.inject.Inject
 
-class SignInRenpho @Inject constructor(
+class RenphoSignIn @Inject constructor(
     private val authRepo: AuthRepository,
 ) {
     suspend operator fun invoke(email: String, password: String): Result<TokenTimeDto> {

@@ -15,9 +15,9 @@ import paufregi.connectfeed.data.api.renpho.models.LoginResponseDto
 import paufregi.connectfeed.data.api.renpho.models.TokenTimeDto
 import paufregi.connectfeed.data.repository.AuthRepository
 
-class SignInRenphoTest {
+class RenphoSignInTest {
     private val authRepo = mockk<AuthRepository>()
-    private lateinit var useCase: SignInRenpho
+    private lateinit var useCase: RenphoSignIn
 
     private val email = "user@example.com"
     private val password = "pass"
@@ -26,7 +26,7 @@ class SignInRenphoTest {
 
     @Before
     fun setup() {
-        useCase = SignInRenpho(authRepo)
+        useCase = RenphoSignIn(authRepo)
     }
 
     @After
