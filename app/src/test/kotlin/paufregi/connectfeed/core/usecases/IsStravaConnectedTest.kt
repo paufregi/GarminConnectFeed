@@ -31,7 +31,7 @@ class IsStravaConnectedTest{
     }
 
     @Test
-    fun `Logged In`() = runTest {
+    fun `Logged in`() = runTest {
         every { repo.getStravaToken() } returns flowOf(stravaAuthToken)
         val res = useCase()
 
@@ -43,7 +43,7 @@ class IsStravaConnectedTest{
     }
 
     @Test
-    fun `Not logged In - no code`() = runTest {
+    fun `Not logged in - no token`() = runTest {
         every { repo.getStravaToken() } returns flowOf(null)
         val res = useCase()
 
