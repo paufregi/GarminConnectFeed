@@ -1,0 +1,117 @@
+package paufregi.connectfeed.core.usecases
+
+import com.google.common.truth.Truth.assertThat
+import io.mockk.clearAllMocks
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.confirmVerified
+import io.mockk.mockk
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import paufregi.connectfeed.core.utils.failure
+import paufregi.connectfeed.data.api.renpho.models.LoginResponseDto
+import paufregi.connectfeed.data.api.renpho.models.TokenTimeDto
+import paufregi.connectfeed.data.repository.AuthRepository
+
+class SignInRenphoTest {
+    private val authRepo = mockk<AuthRepository>()
+    private lateinit var useCase: SignInRenpho
+
+    private val email = "user@example.com"
+    private val password = "pass"
+    private val login = LoginResponseDto.LoginUserDto(id = 101L, token = "renpho-token")
+    private val tokenTime = TokenTimeDto(userId = 101L, token = "renpho-token")
+
+    @Before
+    fun setup() {
+        useCase = SignInRenpho(authRepo)
+    }
+
+    @After
+    fun tearDown() {
+        confirmVerified(authRepo)
+        clearAllMocks()
+    }
+
+    @Test
+    fun `Sign in`() = runTest {
+        coEvery { authRepo.renphoLogin(any(), any()) } returns
+            Result.success(LoginResponseDto(login = login))
+        coEvery { authRepo.getTimeToken(any(), any()) } returns Result.success(tokenTime)
+        coEvery { authRepo.saveRenphoToken(any()) } returns Unit
+
+        val res = useCase(email, password)
+
+        assertThat(res.isSuccess).isTrue()
+        assertThat(res.getOrNull()).isEqualTo(tokenTime)
+        coVerify {
+            authRepo.renphoLogin(email, password)
+            authRepo.getTimeToken(login.id, login.token)
+            authRepo.saveRenphoToken(tokenTime)
+        }
+    }
+
+    @Test
+    fun `Validation fail - no email`() = runTest {
+        val res = useCase("", password)
+
+        assertThat(res.isSuccess).isFalse()
+        assertThat(res.exceptionOrNull()?.message).isEqualTo("Validation error")
+    }
+
+    @Test
+    fun `Validation fail - no password`() = runTest {
+        val res = useCase(email, "")
+
+        assertThat(res.isSuccess).isFalse()
+        assertThat(res.exceptionOrNull()?.message).isEqualTo("Validation error")
+    }
+
+    @Test
+    fun `Validation fail - no email and password`() = runTest {
+        val res = useCase("", "")
+
+        assertThat(res.isSuccess).isFalse()
+        assertThat(res.exceptionOrNull()?.message).isEqualTo("Validation error")
+    }
+
+    @Test
+    fun `Failure - failed login`() = runTest {
+        coEvery { authRepo.renphoLogin(any(), any()) } returns Result.failure("Couldn't login")
+
+        val res = useCase(email, password)
+
+        assertThat(res.isSuccess).isFalse()
+        assertThat(res.exceptionOrNull()?.message).isEqualTo("Couldn't login")
+        coVerify { authRepo.renphoLogin(email, password) }
+    }
+
+    @Test
+    fun `Failure - missing login details`() = runTest {
+        coEvery { authRepo.renphoLogin(any(), any()) } returns Result.success(LoginResponseDto())
+
+        val res = useCase(email, password)
+
+        assertThat(res.isSuccess).isFalse()
+        assertThat(res.exceptionOrNull()?.message).isEqualTo("Login failed")
+        coVerify { authRepo.renphoLogin(email, password) }
+    }
+
+    @Test
+    fun `Failure - fetch token time`() = runTest {
+        coEvery { authRepo.renphoLogin(any(), any()) } returns
+            Result.success(LoginResponseDto(login = login))
+        coEvery { authRepo.getTimeToken(any(), any()) } returns Result.failure("Couldn't fetch token")
+
+        val res = useCase(email, password)
+
+        assertThat(res.isSuccess).isFalse()
+        assertThat(res.exceptionOrNull()?.message).isEqualTo("Couldn't fetch token")
+        coVerify {
+            authRepo.renphoLogin(email, password)
+            authRepo.getTimeToken(login.id, login.token)
+        }
+    }
+}
