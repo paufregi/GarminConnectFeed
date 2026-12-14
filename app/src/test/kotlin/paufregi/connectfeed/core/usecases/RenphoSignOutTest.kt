@@ -11,13 +11,13 @@ import org.junit.Before
 import org.junit.Test
 import paufregi.connectfeed.data.repository.AuthRepository
 
-class SignOutRenphoTest {
+class RenphoSignOutTest {
     private val authRepo = mockk<AuthRepository>()
-    private lateinit var useCase: SignOutRenpho
+    private lateinit var useCase: RenphoSignOut
 
     @Before
     fun setup() {
-        useCase = SignOutRenpho(authRepo)
+        useCase = RenphoSignOut(authRepo)
     }
 
     @After
