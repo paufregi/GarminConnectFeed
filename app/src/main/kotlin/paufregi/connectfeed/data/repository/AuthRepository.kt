@@ -6,6 +6,9 @@ import paufregi.connectfeed.core.utils.toResult
 import paufregi.connectfeed.data.api.garmin.GarminAuth
 import paufregi.connectfeed.data.api.garmin.GarminSSO
 import paufregi.connectfeed.data.api.garmin.models.Ticket
+import paufregi.connectfeed.data.api.renpho.RenphoAuth
+import paufregi.connectfeed.data.api.renpho.models.LoginRequestDto
+import paufregi.connectfeed.data.api.renpho.models.TokenTimeDto
 import paufregi.connectfeed.data.api.strava.StravaAuth
 import paufregi.connectfeed.data.datastore.AuthStore
 import javax.inject.Inject
@@ -18,6 +21,7 @@ class AuthRepository @Inject constructor(
     private val garminSSO: GarminSSO,
     private val garminAuth: GarminAuth,
     private val stravaAuth: StravaAuth,
+    private val renphoAuth: RenphoAuth,
     private val authStore: AuthStore,
 ) {
     // GARMIN
@@ -59,6 +63,32 @@ class AuthRepository @Inject constructor(
     suspend fun saveStravaToken(token: StravaAuthToken) = authStore.saveStravaToken(token)
 
     suspend fun clearStravaToken() = authStore.clearStravaToken()
+
+    // RENPHO
+    suspend fun renphoLogin(email: String, password: String) =
+        renphoAuth.login(
+            LoginRequestDto(
+                login = LoginRequestDto.LoginDto(
+                    email = email,
+                    password = password
+                )
+            )
+        ).toResult()
+
+    suspend fun getTimeToken(userId: Long, token: String) =
+        renphoAuth.getTokenTime(
+            userId = userId,
+            token = token,
+        ).toResult()
+
+    fun getRenphoToken() = authStore.renphoToken
+    fun getRenphoUser() = authStore.renphoUser
+
+    suspend fun saveRenphoToken(token: TokenTimeDto) = authStore.saveRenphoToken(token)
+    suspend fun saveRenphoUser(user: Long) = authStore.saveRenphoUser(user)
+
+    suspend fun clearRenpho() = authStore.clearRenpho()
+
 
     // CLEAN UP
     suspend fun clear() = authStore.clear()
