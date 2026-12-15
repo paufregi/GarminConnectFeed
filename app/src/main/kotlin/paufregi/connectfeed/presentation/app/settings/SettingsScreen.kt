@@ -47,8 +47,10 @@ import paufregi.connectfeed.presentation.ui.components.AppFrame
 import paufregi.connectfeed.presentation.ui.components.Button
 import paufregi.connectfeed.presentation.ui.components.ConfirmationDialog
 import paufregi.connectfeed.presentation.ui.icons.Connect
+import paufregi.connectfeed.presentation.ui.icons.Renpho
 import paufregi.connectfeed.presentation.ui.icons.Strava
 import paufregi.connectfeed.presentation.ui.icons.garmin.Logo
+import paufregi.connectfeed.presentation.ui.icons.renpho.Logo
 import paufregi.connectfeed.presentation.ui.icons.strava.Logo
 import paufregi.connectfeed.presentation.ui.utils.add
 
@@ -81,6 +83,7 @@ internal fun SettingsContent(
         val context = LocalContext.current
         var signOutDialog by remember { mutableStateOf(false) }
         var stravaDialog by remember { mutableStateOf(false) }
+        var renphoDialog by remember { mutableStateOf(false) }
 
         if (signOutDialog) {
             ConfirmationDialog(
@@ -99,6 +102,16 @@ internal fun SettingsContent(
                 onConfirm = { onAction(SettingsAction.StravaDisconnect) },
                 onDismiss = { stravaDialog = false },
                 modifier = Modifier.testTag("strava_dialog")
+            )
+        }
+
+        if (renphoDialog) {
+            ConfirmationDialog(
+                title = "Disconnect Renpho",
+                message = "Are you sure you want to disconnect Renpho?",
+                onConfirm = { onAction(SettingsAction.RenphoDisconnect) },
+                onDismiss = { renphoDialog = false },
+                modifier = Modifier.testTag("renpho_dialog")
             )
         }
 
@@ -155,6 +168,27 @@ internal fun SettingsContent(
                     Button(
                         text = "Connect",
                         onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, stravaAuthUri)) }
+                    )
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Renpho.Logo,
+                    contentDescription = "Renpho",
+                    modifier = Modifier.size(24.dp).padding(end = 5.dp),
+                    tint = Color.Unspecified.takeIf { state.hasRenpho == true } ?: Color.LightGray
+                )
+                Text("Renpho")
+                Spacer(modifier = Modifier.weight(1f))
+                if (state.hasRenpho == true) {
+                    Button(
+                        text = "Remove",
+                        onClick = { renphoDialog = true }
+                    )
+                } else {
+                    Button(
+                        text = "Connect",
+                        onClick = { }
                     )
                 }
             }

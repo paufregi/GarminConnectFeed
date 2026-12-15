@@ -9,6 +9,7 @@ data class SettingsState(
     val updating: Boolean = false,
     val user: User? = null,
     val hasStrava: Boolean? = null,
+    val hasRenpho: Boolean? = null,
     val currentVersion: Version? = null,
     val latestRelease: Release? = null,
 ) {
