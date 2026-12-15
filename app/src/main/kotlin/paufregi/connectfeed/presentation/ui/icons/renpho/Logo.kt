@@ -18,7 +18,7 @@ val RenphoIcons.Logo: ImageVector
             viewportHeight = 40f
         ).apply {
             path(
-                fill = SolidColor(Color(0xFFBCE5F9)),
+                fill = SolidColor(Color(0xFF5664D7)),
                 strokeLineWidth = 1f,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round
