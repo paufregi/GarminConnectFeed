@@ -21,6 +21,7 @@ import paufregi.connectfeed.presentation.app.activities.Activities
 import paufregi.connectfeed.presentation.app.gears.GearsScreen
 import paufregi.connectfeed.presentation.app.login.LoginScreen
 import paufregi.connectfeed.presentation.app.profiles.Profiles
+import paufregi.connectfeed.presentation.app.renpho.RenphoLoginScreen
 import paufregi.connectfeed.presentation.app.settings.SettingsScreen
 import paufregi.connectfeed.presentation.ui.components.Notification
 import paufregi.connectfeed.presentation.ui.theme.Theme
@@ -66,6 +67,7 @@ class AppActivity : ComponentActivity() {
                                         entry<AppRoute.Profiles> { Profiles(s.user, navigate) }
                                         entry<AppRoute.Gears> { GearsScreen(s.user, navigate) }
                                         entry<AppRoute.Settings> { SettingsScreen(navigate) }
+                                        entry<AppRoute.Renpho> { RenphoLoginScreen(navigate) }
                                     }
                                 )
                             }
