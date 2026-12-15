@@ -18,12 +18,14 @@ class SettingsStatePreview : PreviewParameterProvider<SettingsState> {
         ),
         SettingsState(
             hasStrava = true,
+            hasRenpho = true,
             user = user,
             currentVersion = version,
             latestRelease = Release(Version(2, 0, 0), "https://example.com")
         ),
         SettingsState(
             hasStrava = true,
+            hasRenpho = true,
             user = user,
             currentVersion = version,
             latestRelease = Release(Version(2, 0, 0), "https://example.com"),
