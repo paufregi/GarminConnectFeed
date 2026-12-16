@@ -16,6 +16,7 @@ import paufregi.connectfeed.data.api.renpho.models.LoginResponseDto
 import paufregi.connectfeed.data.api.renpho.models.TokenTimeDto
 import paufregi.connectfeed.renphoLoginJson
 import paufregi.connectfeed.renphoTokenTimeJson
+import paufregi.connectfeed.renphoUser
 import paufregi.connectfeed.today
 import kotlin.time.Duration.Companion.days
 
@@ -57,7 +58,7 @@ class RenphoAuthTest {
         assertThat(request.body?.utf8()).contains("test@example.com")
         assertThat(res.isSuccessful).isTrue()
         assertThat(res.body()).isEqualTo(
-            LoginResponseDto(login = LoginResponseDto.LoginUserDto(id = 1, token = "ACCESS_TOKEN"))
+            LoginResponseDto(login = renphoUser)
         )
     }
 

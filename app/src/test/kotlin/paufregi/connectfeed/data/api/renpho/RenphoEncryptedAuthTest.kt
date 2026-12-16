@@ -15,6 +15,7 @@ import paufregi.connectfeed.data.api.renpho.models.TokenTimeDto
 import paufregi.connectfeed.data.api.renpho.utils.RenphoCrypto
 import paufregi.connectfeed.renphoEncryptedLoginJson
 import paufregi.connectfeed.renphoEncryptedTokenTimeJson
+import paufregi.connectfeed.renphoUser
 import paufregi.connectfeed.secret
 import paufregi.connectfeed.today
 import java.io.IOException
@@ -34,10 +35,7 @@ class RenphoEncryptedAuthTest {
     @Before
     fun setup() {
         crypto = RenphoCrypto(secret)
-        api = RenphoAuth.client(
-            server.url("/").toString(),
-            EncryptionInterceptor(crypto)
-        )
+        api = RenphoAuth.client(EncryptionInterceptor(crypto), server.url("/").toString())
     }
 
     @Test
@@ -65,7 +63,7 @@ class RenphoEncryptedAuthTest {
         assertThat(decryptedRequestBody).contains("test@example.com")
         assertThat(res.isSuccessful).isTrue()
         assertThat(res.body()).isEqualTo(
-            LoginResponseDto(login = LoginResponseDto.LoginUserDto(id = 1, token = "ACCESS_TOKEN"))
+            LoginResponseDto(login = renphoUser)
         )
     }
 
