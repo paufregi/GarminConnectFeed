@@ -1,0 +1,50 @@
+{
+    "staticGoalTotal": 1,
+    "thirdData": 0,
+    "activityTotalTotal": 0,
+    "sportDataCount": 0,
+    "rope": 0,
+    "scale": [
+        {
+            "userIds": [
+                2399804488241175859
+            ],
+            "count": 119,
+            "tableName": "measurements_info_19"
+        },
+        {
+            "userIds": [
+                2399477596099238310
+            ],
+            "count": 1453,
+            "tableName": "measurements_info_6"
+        },
+        {
+            "userIds": [
+                2399802671486783944
+            ],
+            "count": 72,
+            "tableName": "measurements_info_16"
+        },
+        {
+            "userIds": [
+                5521776742351142784
+            ],
+            "count": 97,
+            "tableName": "measurements_info_0"
+        }
+    ],
+    "scaleGoalV2": 6,
+    "girthGoal": 0,
+    "scaleGoal": 5,
+    "treadmillFat": 0,
+    "girth": 0,
+    "stepCount": 0,
+    "treadmill": {
+        "total": 0,
+        "hasMileageUnitSet": false,
+        "userUnit": {
+            "mileageUnit": 1
+        }
+    }
+}

@@ -99,6 +99,63 @@ class RenphoClientTest {
         assertThat(result.isFailure).isTrue()
     }
 
+    @Test
+    fun `getFamilyMembers authenticates and requests family member list`() = runTest {
+        every { authRepository.getRenphoToken() } returns tokenFlow
+        coEvery { authRepository.saveRenphoToken(any()) } answers {
+            tokenFlow.value = firstArg()
+        }
+
+        server.enqueue(body = encryptedResponse("""{"login":{"id":123,"token":"token-123"}}"""))
+        server.enqueue(body = encryptedResponse("""{"issAt":1,"expAt":9999999999999,"userId":123}"""))
+        server.enqueue(body = encryptedResponse("""[{"id":123,"accountName":"Owner"},{"id":456,"accountName":"Family"}]"""))
+
+        val result = client.getFamilyMembers("user@example.com", "password")
+
+        assertThat(result.isSuccess).isTrue()
+        assertThat(result.getOrNull()).hasSize(2)
+        assertThat(result.getOrNull()?.first()?.accountName).isEqualTo("Owner")
+
+        server.takeRequest()
+        server.takeRequest()
+        val familyRequest = server.takeRequest()
+        assertThat(familyRequest.url.encodedPath).isEqualTo("/RenphoHealth/centerUser/queryFamilyMemberList")
+        val requestBody = decryptedRequestBody(requireNotNull(familyRequest.body).utf8())
+        assertThat(requestBody).isEmpty()
+    }
+
+    @Test
+    fun `getBodyScaleMeasurements returns newest records first`() = runTest {
+        every { authRepository.getRenphoToken() } returns tokenFlow
+        tokenFlow.value = paufregi.connectfeed.data.api.renpho.models.AuthTokenDto(
+            token = "token-123",
+            userId = 123L,
+            expiresAt = Long.MAX_VALUE,
+        )
+
+        server.enqueue(
+            body = encryptedResponse(
+                """[
+                {"id":1,"timeStamp":1700000000000,"weight":70.5},
+                {"id":2,"timeStamp":1700000000100,"weight":70.6}
+            ]""".trimIndent()
+            )
+        )
+        server.enqueue(body = encryptedResponse("""[]"""))
+
+        val result = client.getBodyScaleMeasurements(
+            session = RenphoSession(token = "token-123", userId = 123L, expiresAt = Long.MAX_VALUE),
+            tableName = "measurements_info_6",
+            totalCount = 2,
+            userId = 123L,
+        )
+
+        assertThat(result.isSuccess).isTrue()
+        val measurements = requireNotNull(result.getOrNull())
+        assertThat(measurements).hasSize(2)
+        assertThat(measurements.map { it.id }).containsExactly(2L, 1L).inOrder()
+    }
+
     private fun encryptedResponse(payload: String): String =
         """{"code":101,"msg":"ok","data":"${RenphoCrypto.encrypt(payload, SECRET)}"}"""
 

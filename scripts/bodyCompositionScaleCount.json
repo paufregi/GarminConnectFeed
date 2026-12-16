@@ -1,0 +1,33 @@
+{
+    "goalCount": 0,
+    "measurementsInfoCountList": [
+        {
+            "userIds": [
+                2399804488241175859
+            ],
+            "tableName": "measurements_info_19",
+            "count": 0
+        },
+        {
+            "userIds": [
+                2399477596099238310
+            ],
+            "tableName": "measurements_info_6",
+            "count": 0
+        },
+        {
+            "userIds": [
+                2399802671486783944
+            ],
+            "tableName": "measurements_info_16",
+            "count": 0
+        },
+        {
+            "userIds": [
+                5521776742351142784
+            ],
+            "tableName": "measurements_info_0",
+            "count": 0
+        }
+    ]
+}
