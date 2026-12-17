@@ -9,10 +9,10 @@ import org.junit.Test
 import paufregi.connectfeed.MockServer
 import paufregi.connectfeed.data.api.renpho.interceptor.EncryptionInterceptor
 import paufregi.connectfeed.data.api.renpho.interceptor.RenphoInterceptor
+import paufregi.connectfeed.data.api.renpho.models.AuthTokenDto
 import paufregi.connectfeed.data.api.renpho.models.EncryptedRequest
 import paufregi.connectfeed.data.api.renpho.models.LoginRequestDto
 import paufregi.connectfeed.data.api.renpho.models.LoginResponseDto
-import paufregi.connectfeed.data.api.renpho.models.AuthTokenDto
 import paufregi.connectfeed.data.api.renpho.utils.RenphoCrypto
 import paufregi.connectfeed.renphoEncryptedLoginJson
 import paufregi.connectfeed.renphoEncryptedTokenTimeJson
@@ -69,7 +69,7 @@ class RenphoEncryptedAuthTest {
     }
 
     @Test
-    fun `Login - failure`() = runTest {
+    fun `Login - encrypted failure`() = runTest {
         server.enqueue(code = 200, body = """{"code":400,"msg":"invalid request"}""")
 
         val exception = runCatching {
@@ -85,6 +85,23 @@ class RenphoEncryptedAuthTest {
 
         assertThat(exception).isInstanceOf(IOException::class.java)
         assertThat((exception as IOException).message).isEqualTo("Renpho request failed: invalid request")
+    }
+
+    @Test
+    fun `Login - failure`() = runTest {
+        server.enqueue(code = 400)
+
+        val res = api.login(
+                LoginRequestDto(
+                    login = LoginRequestDto.LoginDto(
+                        email = "test@example.com",
+                        password = "password123"
+                    )
+                )
+            )
+
+        assertThat(res.isSuccessful).isFalse()
+        assertThat(res.body()).isNull()
     }
 
     @Test
@@ -117,7 +134,7 @@ class RenphoEncryptedAuthTest {
     }
 
     @Test
-    fun `Get token time - failure`() = runTest {
+    fun `Get token time - encrypted failure`() = runTest {
         server.enqueue(code = 200, body = """{"code":400,"msg":"invalid request"}""")
 
         val exception = runCatching {
@@ -126,5 +143,15 @@ class RenphoEncryptedAuthTest {
 
         assertThat(exception).isInstanceOf(IOException::class.java)
         assertThat((exception as IOException).message).isEqualTo("Renpho request failed: invalid request")
+    }
+
+    @Test
+    fun `Get token time - failure`() = runTest {
+        server.enqueue(code = 400)
+
+        val res = api.getTokenTime(token = "ACCESS_TOKEN", userId = 1)
+
+        assertThat(res.isSuccessful).isFalse()
+        assertThat(res.body()).isNull()
     }
 }
