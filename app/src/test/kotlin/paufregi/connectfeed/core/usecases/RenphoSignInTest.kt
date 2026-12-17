@@ -12,8 +12,10 @@ import org.junit.Before
 import org.junit.Test
 import paufregi.connectfeed.core.utils.failure
 import paufregi.connectfeed.data.api.renpho.models.LoginResponseDto
-import paufregi.connectfeed.data.api.renpho.models.TokenTimeDto
+import paufregi.connectfeed.data.api.renpho.models.AuthTokenDto
+import paufregi.connectfeed.data.api.renpho.models.UserDto
 import paufregi.connectfeed.data.repository.AuthRepository
+import kotlin.time.Instant
 
 class RenphoSignInTest {
     private val authRepo = mockk<AuthRepository>()
@@ -21,8 +23,14 @@ class RenphoSignInTest {
 
     private val email = "user@example.com"
     private val password = "pass"
-    private val login = LoginResponseDto.LoginUserDto(id = 101L, token = "renpho-token")
-    private val tokenTime = TokenTimeDto(userId = 101L, token = "renpho-token")
+    private val loginToken = "renpho-token"
+    private val login = UserDto(id = 101L, token = loginToken)
+    private val tokenTime = AuthTokenDto(
+        userId = 101L,
+        token = loginToken,
+        issuedAt = Instant.parse("2025-01-01T00:00:00Z"),
+        expiresAt = Instant.parse("2025-01-02T00:00:00Z"),
+    )
 
     @Before
     fun setup() {
@@ -39,7 +47,7 @@ class RenphoSignInTest {
     fun `Sign in`() = runTest {
         coEvery { authRepo.renphoLogin(any(), any()) } returns
             Result.success(LoginResponseDto(login = login))
-        coEvery { authRepo.getTimeToken(any(), any()) } returns Result.success(tokenTime)
+        coEvery { authRepo.getRenphoTimeToken(any(), any()) } returns Result.success(tokenTime)
         coEvery { authRepo.saveRenphoToken(any()) } returns Unit
 
         val res = useCase(email, password)
@@ -48,7 +56,7 @@ class RenphoSignInTest {
         assertThat(res.getOrNull()).isEqualTo(tokenTime)
         coVerify {
             authRepo.renphoLogin(email, password)
-            authRepo.getTimeToken(login.id, login.token)
+            authRepo.getRenphoTimeToken(login.id, loginToken)
             authRepo.saveRenphoToken(tokenTime)
         }
     }
@@ -100,10 +108,22 @@ class RenphoSignInTest {
     }
 
     @Test
+    fun `Failure - missing login token`() = runTest {
+        coEvery { authRepo.renphoLogin(any(), any()) } returns
+            Result.success(LoginResponseDto(login = UserDto(id = 101L)))
+
+        val res = useCase(email, password)
+
+        assertThat(res.isSuccess).isFalse()
+        assertThat(res.exceptionOrNull()?.message).isEqualTo("Login failed")
+        coVerify { authRepo.renphoLogin(email, password) }
+    }
+
+    @Test
     fun `Failure - fetch token time`() = runTest {
         coEvery { authRepo.renphoLogin(any(), any()) } returns
             Result.success(LoginResponseDto(login = login))
-        coEvery { authRepo.getTimeToken(any(), any()) } returns Result.failure("Couldn't fetch token")
+        coEvery { authRepo.getRenphoTimeToken(any(), any()) } returns Result.failure("Couldn't fetch token")
 
         val res = useCase(email, password)
 
@@ -111,7 +131,7 @@ class RenphoSignInTest {
         assertThat(res.exceptionOrNull()?.message).isEqualTo("Couldn't fetch token")
         coVerify {
             authRepo.renphoLogin(email, password)
-            authRepo.getTimeToken(login.id, login.token)
+            authRepo.getRenphoTimeToken(login.id, loginToken)
         }
     }
 }

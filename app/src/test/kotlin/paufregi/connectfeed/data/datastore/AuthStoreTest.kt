@@ -20,7 +20,7 @@ import paufregi.connectfeed.core.models.User
 import javax.inject.Inject
 import kotlin.time.Instant
 import paufregi.connectfeed.data.api.garmin.models.AuthTokenDto as GarminAuthToken
-import paufregi.connectfeed.data.api.renpho.models.TokenTimeDto as RenphoAuthToken
+import paufregi.connectfeed.data.api.renpho.models.AuthTokenDto as RenphoAuthToken
 import paufregi.connectfeed.data.api.strava.models.AuthTokenDto as StravaAuthToken
 
 @HiltAndroidTest

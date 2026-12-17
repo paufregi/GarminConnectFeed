@@ -12,8 +12,9 @@ import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
-import paufregi.connectfeed.data.api.renpho.models.TokenTimeDto
+import paufregi.connectfeed.data.api.renpho.models.AuthTokenDto
 import paufregi.connectfeed.data.repository.AuthRepository
+import kotlin.time.Instant
 
 class IsRenphoConnectedTest{
     private val repo = mockk<AuthRepository>()
@@ -32,7 +33,14 @@ class IsRenphoConnectedTest{
 
     @Test
     fun `Logged in`() = runTest {
-        every { repo.getRenphoToken() } returns flowOf(TokenTimeDto(token = "renpho-token"))
+        every { repo.getRenphoToken() } returns flowOf(
+            AuthTokenDto(
+                userId = 123L,
+                token = "renpho-token",
+                issuedAt = Instant.parse("2025-01-01T00:00:00Z"),
+                expiresAt = Instant.parse("2025-01-02T00:00:00Z"),
+            )
+        )
         val res = useCase()
 
         res.test {
