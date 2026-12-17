@@ -18,7 +18,7 @@ import paufregi.connectfeed.data.datastore.serializers.AuthSerializer
 import java.io.File
 import javax.inject.Inject
 import paufregi.connectfeed.data.api.garmin.models.AuthTokenDto as GarminAuthToken
-import paufregi.connectfeed.data.api.renpho.models.TokenTimeDto as RenphoAuthToken
+import paufregi.connectfeed.data.api.renpho.models.AuthTokenDto as RenphoAuthToken
 import paufregi.connectfeed.data.api.strava.models.AuthTokenDto as StravaAuthToken
 
 class AuthStore @Inject constructor(private val store: DataStore<Auth>) {

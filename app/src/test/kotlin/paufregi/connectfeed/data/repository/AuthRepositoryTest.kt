@@ -23,7 +23,8 @@ import paufregi.connectfeed.data.api.garmin.models.CSRF
 import paufregi.connectfeed.data.api.garmin.models.Ticket
 import paufregi.connectfeed.data.api.renpho.RenphoAuth
 import paufregi.connectfeed.data.api.renpho.models.LoginResponseDto
-import paufregi.connectfeed.data.api.renpho.models.TokenTimeDto
+import paufregi.connectfeed.data.api.renpho.models.AuthTokenDto
+import paufregi.connectfeed.data.api.renpho.models.UserDto
 import paufregi.connectfeed.data.api.strava.StravaAuth
 import paufregi.connectfeed.data.datastore.AuthStore
 import paufregi.connectfeed.stravaAuthToken
@@ -247,7 +248,7 @@ class AuthRepositoryTest {
     @Test
     fun `Renpho login - success`() = runTest {
         val response = LoginResponseDto(
-            login = LoginResponseDto.LoginUserDto(id = 1L, token = "renpho-token")
+            login = UserDto(id = 1L, token = "renpho-token")
         )
         coEvery { renphoAuth.login(any()) } returns Response.success(response)
 
@@ -284,7 +285,7 @@ class AuthRepositoryTest {
 
     @Test
     fun `Renpho token time - success`() = runTest {
-        val tokenTime = TokenTimeDto(
+        val tokenTime = AuthTokenDto(
             userId = 101L,
             token = "renpho-token",
             issuedAt = Instant.parse("2025-01-03T01:00:00Z"),
@@ -292,7 +293,7 @@ class AuthRepositoryTest {
         )
         coEvery { renphoAuth.getTokenTime(any(), any(), any()) } returns Response.success(tokenTime)
 
-        val res = repo.getTimeToken(101L, "renpho-token")
+        val res = repo.getRenphoTimeToken(101L, "renpho-token")
 
         assertThat(res.isSuccess).isTrue()
         assertThat(res.getOrNull()).isEqualTo(tokenTime)
@@ -306,7 +307,7 @@ class AuthRepositoryTest {
             "invalid renpho token".toResponseBody("text/plain; charset=UTF-8".toMediaType())
         )
 
-        val res = repo.getTimeToken(101L, "invalid-token")
+        val res = repo.getRenphoTimeToken(101L, "invalid-token")
 
         assertThat(res.isSuccess).isFalse()
         assertThat(res.exceptionOrNull()?.message).contains("invalid renpho token")
@@ -315,7 +316,7 @@ class AuthRepositoryTest {
 
     @Test
     fun `Get Renpho token`() = runTest {
-        val tokenTime = TokenTimeDto(
+        val tokenTime = AuthTokenDto(
             userId = 101L,
             token = "renpho-token",
             issuedAt = Instant.parse("2025-01-03T01:00:00Z"),
@@ -345,7 +346,7 @@ class AuthRepositoryTest {
 
     @Test
     fun `Save Renpho token`() = runTest {
-        val tokenTime = TokenTimeDto(
+        val tokenTime = AuthTokenDto(
             userId = 101L,
             token = "renpho-token",
             issuedAt = Instant.parse("2025-01-03T01:00:00Z"),
