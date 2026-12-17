@@ -4,10 +4,11 @@ import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import paufregi.connectfeed.data.api.renpho.interceptor.EncryptionInterceptor
+import paufregi.connectfeed.data.api.renpho.interceptor.RenphoInterceptor
 import paufregi.connectfeed.data.api.renpho.models.EmptyRequestDto
 import paufregi.connectfeed.data.api.renpho.models.LoginRequestDto
 import paufregi.connectfeed.data.api.renpho.models.LoginResponseDto
-import paufregi.connectfeed.data.api.renpho.models.TokenTimeDto
+import paufregi.connectfeed.data.api.renpho.models.AuthTokenDto
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
@@ -26,7 +27,7 @@ interface RenphoAuth {
         @Body request: EmptyRequestDto = EmptyRequestDto,
         @Header("token") token: String,
         @Header("userId") userId: Long,
-    ): Response<TokenTimeDto>
+    ): Response<AuthTokenDto>
 
     companion object {
         const val BASE_URL = "https://cloud.renpho.com/"
@@ -35,17 +36,21 @@ interface RenphoAuth {
             explicitNulls = false
         }
 
-        fun client(encryptionInterceptor: EncryptionInterceptor, url: String): RenphoAuth {
-            return Retrofit.Builder()
+        fun client(
+            renphoInterceptor: RenphoInterceptor,
+            encryptionInterceptor: EncryptionInterceptor,
+            url: String
+        ): RenphoAuth =
+            Retrofit.Builder()
                 .baseUrl(url)
                 .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
                 .client(
                     OkHttpClient.Builder()
+                        .addInterceptor(renphoInterceptor)
                         .addInterceptor(encryptionInterceptor)
                         .build()
                 )
                 .build()
                 .create(RenphoAuth::class.java)
-        }
     }
 }

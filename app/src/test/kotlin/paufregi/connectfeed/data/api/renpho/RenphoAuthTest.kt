@@ -11,9 +11,10 @@ import org.junit.Rule
 import org.junit.Test
 import paufregi.connectfeed.MockServer
 import paufregi.connectfeed.data.api.renpho.interceptor.EncryptionInterceptor
+import paufregi.connectfeed.data.api.renpho.interceptor.RenphoInterceptor
 import paufregi.connectfeed.data.api.renpho.models.LoginRequestDto
 import paufregi.connectfeed.data.api.renpho.models.LoginResponseDto
-import paufregi.connectfeed.data.api.renpho.models.TokenTimeDto
+import paufregi.connectfeed.data.api.renpho.models.AuthTokenDto
 import paufregi.connectfeed.renphoLoginJson
 import paufregi.connectfeed.renphoTokenTimeJson
 import paufregi.connectfeed.renphoUser
@@ -30,7 +31,7 @@ class RenphoAuthTest {
 
     @Before
     fun setup() {
-        api = RenphoAuth.client(interceptor, server.url("/").toString())
+        api = RenphoAuth.client(RenphoInterceptor(), interceptor, server.url("/").toString())
         every {
             interceptor.intercept(capture(chain))
         } answers {
@@ -94,7 +95,7 @@ class RenphoAuthTest {
         assertThat(request.body?.utf8()).isEqualTo("{}")
         assertThat(res.isSuccessful).isTrue()
         assertThat(res.body()).isEqualTo(
-            TokenTimeDto(
+            AuthTokenDto(
                 userId = 1,
                 token = "ACCESS_TOKEN",
                 issuedAt = today - 1.days,
