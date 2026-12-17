@@ -15,7 +15,7 @@ import org.junit.Rule
 import org.junit.Test
 import paufregi.connectfeed.core.usecases.RenphoSignIn
 import paufregi.connectfeed.core.utils.failure
-import paufregi.connectfeed.data.api.renpho.models.TokenTimeDto
+import paufregi.connectfeed.data.api.renpho.models.AuthTokenDto
 import paufregi.connectfeed.presentation.ui.models.Status
 import paufregi.connectfeed.presentation.utils.MainDispatcherRule
 
@@ -124,7 +124,7 @@ class RenphoViewModelTest {
 
     @Test
     fun `Sign in - success`() = runTest {
-        val signInResult = CompletableDeferred<Result<TokenTimeDto>>()
+        val signInResult = CompletableDeferred<Result<AuthTokenDto>>()
         coEvery { signIn(any(), any()) } coAnswers { signInResult.await() }
         val viewModel = RenphoViewModel(signIn)
         val initialState = RenphoState(username = username, password = password, users = listOf(1L), user = 1L, showPassword = true)
@@ -137,7 +137,7 @@ class RenphoViewModelTest {
             viewModel.onAction(RenphoAction.SignIn)
 
             assertThat(awaitItem()).isEqualTo(initialState.copy(status = Status.Loading))
-            signInResult.complete(Result.success(TokenTimeDto(userId = 2L)))
+            signInResult.complete(Result.success(AuthTokenDto(userId = 2L)))
             assertThat(awaitItem()).isEqualTo(initialState.copy(status = Status.Success()))
             cancelAndIgnoreRemainingEvents()
         }
@@ -147,7 +147,7 @@ class RenphoViewModelTest {
 
     @Test
     fun `Sign in - failure`() = runTest {
-        val signInResult = CompletableDeferred<Result<TokenTimeDto>>()
+        val signInResult = CompletableDeferred<Result<AuthTokenDto>>()
         coEvery { signIn(any(), any()) } coAnswers { signInResult.await() }
         val viewModel = RenphoViewModel(signIn)
         val initialState = RenphoState(username = username, password = password, users = listOf(1L), user = 1L, showPassword = true)
@@ -170,7 +170,7 @@ class RenphoViewModelTest {
 
     @Test
     fun `Sign in - failure without message`() = runTest {
-        val signInResult = CompletableDeferred<Result<TokenTimeDto>>()
+        val signInResult = CompletableDeferred<Result<AuthTokenDto>>()
         coEvery { signIn(any(), any()) } coAnswers { signInResult.await() }
         val viewModel = RenphoViewModel(signIn)
         val initialState = RenphoState(username = username, password = password)
