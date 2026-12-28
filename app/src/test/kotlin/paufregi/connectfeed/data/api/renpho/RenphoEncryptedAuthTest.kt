@@ -64,7 +64,7 @@ class RenphoEncryptedAuthTest {
         assertThat(decryptedRequestBody).contains("test@example.com")
         assertThat(res.isSuccessful).isTrue()
         assertThat(res.body()).isEqualTo(
-            LoginResponseDto(login = renphoUser)
+            LoginResponseDto(user = renphoUser)
         )
     }
 

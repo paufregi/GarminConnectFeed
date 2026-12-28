@@ -12,9 +12,9 @@ import org.junit.Test
 import paufregi.connectfeed.MockServer
 import paufregi.connectfeed.data.api.renpho.interceptor.EncryptionInterceptor
 import paufregi.connectfeed.data.api.renpho.interceptor.RenphoInterceptor
+import paufregi.connectfeed.data.api.renpho.models.AuthTokenDto
 import paufregi.connectfeed.data.api.renpho.models.LoginRequestDto
 import paufregi.connectfeed.data.api.renpho.models.LoginResponseDto
-import paufregi.connectfeed.data.api.renpho.models.AuthTokenDto
 import paufregi.connectfeed.renphoLoginJson
 import paufregi.connectfeed.renphoTokenTimeJson
 import paufregi.connectfeed.renphoUser
@@ -59,7 +59,7 @@ class RenphoAuthTest {
         assertThat(request.body?.utf8()).contains("test@example.com")
         assertThat(res.isSuccessful).isTrue()
         assertThat(res.body()).isEqualTo(
-            LoginResponseDto(login = renphoUser)
+            LoginResponseDto(user = renphoUser)
         )
     }
 

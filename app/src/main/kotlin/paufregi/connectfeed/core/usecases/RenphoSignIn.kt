@@ -14,8 +14,8 @@ class RenphoSignIn @Inject constructor(
 
         return authRepo.renphoLogin(email, password)
             .andThen { res ->
-                res.login?.token?.let {
-                    authRepo.getRenphoTimeToken(res.login.id, res.login.token)
+                res.user?.token?.let {
+                    authRepo.getRenphoTimeToken(res.user.id, res.user.token)
                 } ?: Result.failure("Login failed")
             }.onSuccess {
                 authRepo.saveRenphoToken(it)

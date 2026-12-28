@@ -22,8 +22,8 @@ import paufregi.connectfeed.data.api.garmin.GarminSSO
 import paufregi.connectfeed.data.api.garmin.models.CSRF
 import paufregi.connectfeed.data.api.garmin.models.Ticket
 import paufregi.connectfeed.data.api.renpho.RenphoAuth
-import paufregi.connectfeed.data.api.renpho.models.LoginResponseDto
 import paufregi.connectfeed.data.api.renpho.models.AuthTokenDto
+import paufregi.connectfeed.data.api.renpho.models.LoginResponseDto
 import paufregi.connectfeed.data.api.renpho.models.UserDto
 import paufregi.connectfeed.data.api.strava.StravaAuth
 import paufregi.connectfeed.data.datastore.AuthStore
@@ -248,7 +248,7 @@ class AuthRepositoryTest {
     @Test
     fun `Renpho login - success`() = runTest {
         val response = LoginResponseDto(
-            login = UserDto(id = 1L, token = "renpho-token")
+            user = UserDto(id = 1L, token = "renpho-token")
         )
         coEvery { renphoAuth.login(any()) } returns Response.success(response)
 

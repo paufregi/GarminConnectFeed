@@ -6,5 +6,5 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class LoginResponseDto(
     @SerialName("login")
-    val login: UserDto? = null,
+    val user: UserDto? = null,
 )

@@ -11,8 +11,8 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import paufregi.connectfeed.core.utils.failure
-import paufregi.connectfeed.data.api.renpho.models.LoginResponseDto
 import paufregi.connectfeed.data.api.renpho.models.AuthTokenDto
+import paufregi.connectfeed.data.api.renpho.models.LoginResponseDto
 import paufregi.connectfeed.data.api.renpho.models.UserDto
 import paufregi.connectfeed.data.repository.AuthRepository
 import kotlin.time.Instant
@@ -46,7 +46,7 @@ class RenphoSignInTest {
     @Test
     fun `Sign in`() = runTest {
         coEvery { authRepo.renphoLogin(any(), any()) } returns
-            Result.success(LoginResponseDto(login = login))
+            Result.success(LoginResponseDto(user = login))
         coEvery { authRepo.getRenphoTimeToken(any(), any()) } returns Result.success(tokenTime)
         coEvery { authRepo.saveRenphoToken(any()) } returns Unit
 
@@ -110,7 +110,7 @@ class RenphoSignInTest {
     @Test
     fun `Failure - missing login token`() = runTest {
         coEvery { authRepo.renphoLogin(any(), any()) } returns
-            Result.success(LoginResponseDto(login = UserDto(id = 101L)))
+            Result.success(LoginResponseDto(user = UserDto(id = 101L)))
 
         val res = useCase(email, password)
 
@@ -122,7 +122,7 @@ class RenphoSignInTest {
     @Test
     fun `Failure - fetch token time`() = runTest {
         coEvery { authRepo.renphoLogin(any(), any()) } returns
-            Result.success(LoginResponseDto(login = login))
+            Result.success(LoginResponseDto(user = login))
         coEvery { authRepo.getRenphoTimeToken(any(), any()) } returns Result.failure("Couldn't fetch token")
 
         val res = useCase(email, password)
