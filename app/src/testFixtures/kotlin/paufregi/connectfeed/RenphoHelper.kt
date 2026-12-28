@@ -361,3 +361,5 @@ val renphoEncryptedFamilyMembers = """
     "data":"${renphoCrypto.encrypt(renphoFamilyMembers.toByteArray())}"
 }
 """.trimIndent()
+
+const val renphoPort = 8086

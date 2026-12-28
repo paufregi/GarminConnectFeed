@@ -51,6 +51,7 @@ android {
         buildConfigField("String", "GARMIN_CLIENT_ID", "\"${properties.getProperty("garmin.client_id", "GARMIN_CLIENT_ID")}\"")
         buildConfigField("String", "STRAVA_CLIENT_ID", "\"${properties.getProperty("strava.client_id", "STRAVA_CLIENT_ID")}\"")
         buildConfigField("String", "STRAVA_CLIENT_SECRET", "\"${properties.getProperty("strava.client_secret", "STRAVA_CLIENT_SECRET")}\"")
+        buildConfigField("String", "RENPHO_SECRET_KEY", "\"${properties.getProperty("renpho.secret_key", "RENPHO_SECRET_KEY")}\"")
     }
 
     buildFeatures {

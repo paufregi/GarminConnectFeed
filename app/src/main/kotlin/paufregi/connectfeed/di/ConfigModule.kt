@@ -13,14 +13,13 @@ import paufregi.connectfeed.data.api.garmin.GarminAuth
 import paufregi.connectfeed.data.api.garmin.GarminConnect
 import paufregi.connectfeed.data.api.garmin.GarminSSO
 import paufregi.connectfeed.data.api.github.Github
+import paufregi.connectfeed.data.api.renpho.Renpho
 import paufregi.connectfeed.data.api.strava.Strava
 import paufregi.connectfeed.data.api.strava.StravaAuth
 import java.io.File
 import javax.inject.Named
 import javax.inject.Singleton
 
-// Environment-specific values only. Tests replace this module as a whole, so keep
-// object construction (clients, stores) out of here.
 @Module
 @InstallIn(SingletonComponent::class)
 object ConfigModule {
@@ -44,6 +43,16 @@ object ConfigModule {
     @Singleton
     @Named("GarminConnectUrl")
     fun provideGarminConnectUrl(): String = GarminConnect.BASE_URL
+
+    @Provides
+    @Singleton
+    @Named("RenphoUrl")
+    fun provideRenphoUrl(): String = Renpho.BASE_URL
+
+    @Provides
+    @Singleton
+    @Named("RenphoSecretKey")
+    fun provideRenphoSecretKey(): String = BuildConfig.RENPHO_SECRET_KEY
 
     @Provides
     @Singleton
@@ -100,4 +109,3 @@ object ConfigModule {
     fun provideDataStoreDirectory(@ApplicationContext context: Context): File =
         File(context.filesDir, "datastore").also { it.mkdirs() }
 }
-

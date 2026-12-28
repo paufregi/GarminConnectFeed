@@ -12,6 +12,7 @@ import paufregi.connectfeed.connectPort
 import paufregi.connectfeed.garminAuthPort
 import paufregi.connectfeed.garminSSOPort
 import paufregi.connectfeed.githubPort
+import paufregi.connectfeed.renphoPort
 import paufregi.connectfeed.stravaPort
 import java.io.File
 import java.util.UUID
@@ -44,6 +45,16 @@ object TestConfigModule {
     @Singleton
     @Named("GarminConnectUrl")
     fun provideGarminConnectUrl(): String = "https://localhost:${connectPort}/"
+
+    @Provides
+    @Singleton
+    @Named("RenphoUrl")
+    fun provideRenphoUrl(): String = "https://localhost/${renphoPort}"
+
+    @Provides
+    @Singleton
+    @Named("RenphoSecretKey")
+    fun provideRenphoSecretKey(): String = "0123456789abcdef"
 
     @Provides
     @Singleton
@@ -95,4 +106,3 @@ object TestConfigModule {
     fun provideDataStoreDirectory(@ApplicationContext context: Context): File =
         File(context.cacheDir, "test/datastore").also { it.mkdirs() }
 }
-
