@@ -255,7 +255,7 @@ class AuthRepositoryTest {
         val res = repo.renphoLogin("user@example.com", "password123")
 
         assertThat(res.isSuccess).isTrue()
-        assertThat(res.getOrNull()).isEqualTo(response)
+        assertThat(res.getOrNull()).isEqualTo(response.user)
         coVerify {
             renphoAuth.login(match {
                 it.login.email == "user@example.com" &&

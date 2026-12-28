@@ -7,8 +7,8 @@ import paufregi.connectfeed.data.api.garmin.GarminAuth
 import paufregi.connectfeed.data.api.garmin.GarminSSO
 import paufregi.connectfeed.data.api.garmin.models.Ticket
 import paufregi.connectfeed.data.api.renpho.RenphoAuth
-import paufregi.connectfeed.data.api.renpho.models.LoginRequestDto
 import paufregi.connectfeed.data.api.renpho.models.AuthTokenDto
+import paufregi.connectfeed.data.api.renpho.models.LoginRequestDto
 import paufregi.connectfeed.data.api.strava.StravaAuth
 import paufregi.connectfeed.data.datastore.AuthStore
 import javax.inject.Inject
@@ -73,7 +73,7 @@ class AuthRepository @Inject constructor(
                     password = password
                 )
             )
-        ).toResult()
+        ).toResult().map { it.user }
 
     suspend fun getRenphoTimeToken(userId: Long, token: String) =
         renphoAuth.getTokenTime(
